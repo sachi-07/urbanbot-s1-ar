@@ -96,6 +96,98 @@
     background:linear-gradient(90deg, var(--ice), rgba(169,199,232,0));
   }
 
+  /* 핵심 컨셉 한 줄 요약 + 기획 의도 열기 */
+  .concept{
+    display:block; margin:13px 0 0; max-width:23em;
+    font-size:clamp(12px, 3.4vw, 13.5px); line-height:1.55; color:rgba(255,255,255,.8);
+  }
+  .concept .line{display:block; padding-left:11px; position:relative;}
+  .concept .line::before{
+    content:""; position:absolute; left:0; top:.30em; bottom:.30em; width:2px; border-radius:2px;
+    background:linear-gradient(180deg, var(--ice), rgba(169,199,232,.12));
+  }
+  .concept-btn{
+    display:inline-flex; align-items:center; gap:5px;
+    margin:8px 0 0; padding:6px 11px;
+    border:1px solid var(--hair); border-radius:999px;
+    background:rgba(255,255,255,.055); color:rgba(255,255,255,.82);
+    font-family:inherit; font-size:11.5px; font-weight:600; letter-spacing:-.01em;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    cursor:pointer; pointer-events:auto;
+    transition:background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .concept-btn:hover{background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.26);}
+  .concept-btn:active{transform:scale(.97);}
+  .concept-btn:focus-visible{outline:2px solid var(--ice); outline-offset:2px;}
+  .concept-btn svg{width:12px; height:12px; flex:none; color:var(--ice);}
+  .concept-btn i{font-style:normal; margin-left:1px; color:rgba(255,255,255,.45);}
+
+  /* 기획 의도 · 컨셉 바텀시트 */
+  .sheet-layer{position:fixed; inset:0; z-index:20; display:flex; align-items:flex-end; justify-content:center; pointer-events:none;}
+  .sheet-layer[hidden]{display:none;}
+  .sheet-scrim{
+    position:absolute; inset:0; pointer-events:auto;
+    background:rgba(6,8,10,.6);
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    opacity:0; transition:opacity .3s ease;
+  }
+  .sheet{
+    position:relative; pointer-events:auto;
+    width:min(560px, 100%); max-height:min(86vh, 740px);
+    display:flex; flex-direction:column;
+    padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 20px);
+    border:1px solid rgba(255,255,255,.12); border-bottom:0;
+    border-radius:22px 22px 0 0;
+    background:linear-gradient(180deg, #24282E 0%, #171A1E 60%, #12151A 100%);
+    box-shadow:0 -26px 60px rgba(0,0,0,.55);
+    transform:translateY(100%);
+    transition:transform .34s cubic-bezier(.22,.9,.24,1);
+    overscroll-behavior:contain;
+  }
+  .sheet:focus{outline:none;}
+  .sheet-layer[data-open="1"] .sheet-scrim{opacity:1;}
+  .sheet-layer[data-open="1"] .sheet{transform:translateY(0);}
+  .sheet-grip{width:38px; height:4px; margin:9px auto 0; border-radius:99px; background:rgba(255,255,255,.2);}
+  .sheet-head{position:relative; padding:16px 0 13px; border-bottom:1px solid var(--hair);}
+  .sheet-head .eyebrow{margin:0 0 7px; font-size:9.5px; letter-spacing:.3em;}
+  .sheet-head h2{margin:0; font-size:clamp(17px, 5.2vw, 21px); font-weight:700; letter-spacing:-.025em;}
+  .sheet-close{
+    position:absolute; right:-4px; top:14px; width:36px; height:36px;
+    display:grid; place-items:center;
+    border:1px solid var(--hair); border-radius:50%;
+    background:rgba(255,255,255,.06); color:rgba(255,255,255,.8);
+    cursor:pointer; transition:background .2s ease, color .2s ease;
+  }
+  .sheet-close:hover{background:rgba(255,255,255,.12); color:#fff;}
+  .sheet-close:focus-visible{outline:2px solid var(--ice); outline-offset:2px;}
+  .sheet-close svg{width:14px; height:14px;}
+  .sheet-body{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2px 2px 0; margin:0 -2px;}
+  .point{display:flex; gap:12px; padding:15px 0; border-bottom:1px solid rgba(255,255,255,.08);}
+  .point:last-child{border-bottom:0;}
+  .point-no{
+    flex:none; width:23px; height:23px; border-radius:50%;
+    display:grid; place-items:center;
+    font-size:10.5px; font-weight:700; color:var(--ice);
+    border:1px solid rgba(169,199,232,.38); background:rgba(169,199,232,.08);
+  }
+  .point h3{margin:1px 0 6px; font-size:13.5px; font-weight:700; letter-spacing:-.015em;}
+  .point p{margin:0; font-size:12.5px; line-height:1.66; color:rgba(255,255,255,.72);}
+  .point p + p{margin-top:5px;}
+  .point em{font-style:normal; color:#fff; font-weight:600;}
+  .season{display:flex; flex-wrap:wrap; gap:6px; margin:9px 0 0; padding:0; list-style:none;}
+  .season li{
+    padding:5px 9px; border:1px solid var(--hair); border-radius:8px;
+    font-size:11px; letter-spacing:-.01em; color:rgba(255,255,255,.78); background:rgba(255,255,255,.04);
+  }
+  .sheet-specs{
+    display:grid; grid-template-columns:1fr 1fr; gap:1px;
+    margin:13px 0 0; padding:0; border-radius:12px; overflow:hidden;
+    background:rgba(255,255,255,.1);
+  }
+  .sheet-specs div{padding:11px 13px; background:#181C20;}
+  .sheet-specs dt{margin:0 0 4px; font-size:9.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.45);}
+  .sheet-specs dd{margin:0; font-size:12.5px; font-weight:600; letter-spacing:-.01em; color:rgba(255,255,255,.9);}
+
   /* 계절 모듈 선택 (3-mode) */
   .modes{
     display:inline-flex; align-items:center; gap:2px;
@@ -185,14 +277,24 @@
     .ar-btn{bottom:calc(env(safe-area-inset-bottom) + 150px);}
     .hint{font-size:12px;}
     .modes button{padding:9px 16px; font-size:12.5px;}
+    .concept{font-size:14px; margin-top:15px;}
+    .concept-btn{margin-top:10px; padding:7px 13px; font-size:12px;}
+    .sheet{padding-left:36px; padding-right:36px; border-radius:24px 24px 0 0;}
+    .sheet-head{padding-top:18px;}
+    .point{padding:17px 0;}
+    .point h3{font-size:14.5px;}
+    .point p{font-size:13px;}
   }
   @media (max-height:600px){
     .sub{display:none;}
     .chips{display:none;}
+    .concept{display:none;}
+    .concept-btn{margin-top:10px;}
     .modes{margin-top:12px;}
     .modes button{padding:7px 11px; font-size:11.5px;}
     .ar-btn{bottom:calc(env(safe-area-inset-bottom) + 84px); height:50px;}
     .hint{min-height:0;}
+    .sheet{max-height:92vh;}
   }
   @media (prefers-reduced-motion:reduce){
     .ar-btn::after, .dot{animation:none;}
@@ -240,6 +342,16 @@
     <h1>Alley</h1>
     <p class="sub" id="sub">사계절 자율주행 도시관리 · 제설 로봇</p>
 
+    <p class="concept">
+      <span class="line">좁은 골목의 눈·비·미세먼지까지, 파츠만 바꿔 1년 내내.</span>
+      <button class="concept-btn" id="conceptBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.4"/>
+        </svg>
+        기획 의도 · 컨셉 보기<i aria-hidden="true">›</i>
+      </button>
+    </p>
+
     <div class="modes" role="group" aria-label="계절 모듈 선택">
       <button type="button" data-mode="winter" aria-pressed="true">❄️ 제설</button>
       <button type="button" data-mode="brush" aria-pressed="false">🌧️ 브러셔</button>
@@ -255,6 +367,58 @@
     </ul>
     <p class="hint" id="hint">불러오는 중…</p>
   </footer>
+
+  <div class="sheet-layer" id="sheetLayer" hidden>
+    <div class="sheet-scrim" id="sheetScrim"></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <p class="eyebrow">Concept <span>기획 의도</span></p>
+        <h2 id="sheetTitle">왜 좁은 골목에 Alley인가</h2>
+        <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body" id="sheetBody">
+        <div class="point">
+          <span class="point-no" aria-hidden="true">01</span>
+          <div>
+            <h3>왜 만들었나요</h3>
+            <p>제설 차량이 들어가지 못하는 서울의 좁은 골목길은 눈이 얼어붙는 새벽에 결빙 사고 위험이 큽니다.</p>
+            <p>도로 열선은 <em>1km당 약 10억 원</em>의 설치·유지비가 들어 골목마다 깔기 어렵습니다.</p>
+          </div>
+        </div>
+
+        <div class="point">
+          <span class="point-no" aria-hidden="true">02</span>
+          <div>
+            <h3>검증된 배달 로봇을 개조</h3>
+            <p>이미 도심에서 검증된 배달 로봇 플랫폼을 개조해 개발비와 기간을 줄였습니다. 열선 대비 <em>10배 이상 낮은 비용</em>으로 골목을 관리합니다.</p>
+            <p>파츠만 바꿔 사계절 내내 가동합니다.</p>
+            <ul class="season">
+              <li>❄️ 겨울 · V-블레이드 제설 + 액상 살포</li>
+              <li>🌧️ 장마 · 배수구 브러셔</li>
+              <li>☀️ 여름 · 저상 살수</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="point">
+          <span class="point-no" aria-hidden="true">03</span>
+          <div>
+            <h3>무인 피트스톱 스테이션</h3>
+            <p>공공 거점에 설치된 태양광 무인 피트스톱 스테이션에서 스스로 충전하고, 자동으로 급수와 모듈 교체를 마칩니다. 사람이 매번 챙기지 않아도 되도록 운영 인력 부담을 최소화했습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <dl class="sheet-specs">
+        <div><dt>크기</dt><dd>850 × 600 × 720 mm</dd></div>
+        <div><dt>시범 사업 예산</dt><dd>약 1.1억 원 · 4대 + 거점 2개소</dd></div>
+      </dl>
+    </section>
+  </div>
 
   <div class="loading" id="loading">
     <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -411,6 +575,56 @@
   arButton.addEventListener('click', function () {
     if (viewer.canActivateAR === false && isIOS && !/Safari/.test(ua)) {
       hint.innerHTML = 'iPhone에서는 <b>Safari</b>로 열어야 AR이 동작합니다.';
+    }
+  });
+
+  // 기획 의도 · 컨셉 시트 (열기/닫기)
+  var sheetLayer = document.getElementById('sheetLayer');
+  var sheetScrim = document.getElementById('sheetScrim');
+  var sheetClose = document.getElementById('sheetClose');
+  var sheet = document.getElementById('sheet');
+  var conceptBtn = document.getElementById('conceptBtn');
+  var lastFocus = null;
+  var sheetTimer = null;
+
+  function openSheet() {
+    if (!sheetLayer.hidden && sheetLayer.dataset.open === '1') { return; }
+    lastFocus = document.activeElement;
+    clearTimeout(sheetTimer);
+    sheetLayer.hidden = false;
+    sheetLayer.dataset.open = '0';
+    void sheet.offsetHeight; /* 전환 시작점 강제 */
+    sheetLayer.dataset.open = '1';
+    try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); }
+  }
+
+  function closeSheet() {
+    if (sheetLayer.hidden) { return; }
+    sheetLayer.dataset.open = '0';
+    sheetTimer = setTimeout(function () { sheetLayer.hidden = true; }, 340);
+    var back = lastFocus;
+    lastFocus = null;
+    if (back && typeof back.focus === 'function') {
+      try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+  }
+
+  conceptBtn.addEventListener('click', openSheet);
+  sheetClose.addEventListener('click', closeSheet);
+  sheetScrim.addEventListener('click', closeSheet);
+
+  document.addEventListener('keydown', function (e) {
+    if (sheetLayer.hidden) { return; }
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== 'Tab') { return; }
+    var items = sheet.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+    if (!items.length) { return; }
+    var firstEl = items[0];
+    var lastEl = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === firstEl || document.activeElement === sheet)) {
+      e.preventDefault(); lastEl.focus();
+    } else if (!e.shiftKey && document.activeElement === lastEl) {
+      e.preventDefault(); firstEl.focus();
     }
   });
 
