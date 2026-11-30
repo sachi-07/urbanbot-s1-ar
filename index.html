@@ -349,7 +349,7 @@
 
     <p class="concept">
       <span class="line">좁은 골목의 눈·비·미세먼지까지, 파츠만 바꿔 1년 내내.</span>
-      <button class="concept-btn" id="conceptBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
+      <button class="concept-btn" id="conceptBtn" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.4"/>
         </svg>
@@ -601,12 +601,14 @@
     sheetLayer.dataset.open = '0';
     void sheet.offsetHeight; /* 전환 시작점 강제 */
     sheetLayer.dataset.open = '1';
+    conceptBtn.setAttribute('aria-expanded', 'true');
     try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); }
   }
 
   function closeSheet() {
     if (sheetLayer.hidden) { return; }
     sheetLayer.dataset.open = '0';
+    conceptBtn.setAttribute('aria-expanded', 'false');
     sheetTimer = setTimeout(function () { sheetLayer.hidden = true; }, 340);
     var back = lastFocus;
     lastFocus = null;
