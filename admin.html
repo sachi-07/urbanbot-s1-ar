@@ -140,6 +140,8 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
   padding:0 14px calc(12px + env(safe-area-inset-bottom));}
 .sheet::-webkit-scrollbar{width:0;}
 .handle{width:38px; height:4px; border-radius:3px; background:#E4EAF2; margin:6px auto 8px;}
+.app.logmode .log{padding-top:12px; padding-bottom:12px;}
+.app.logmode .log .tx{font-size:12px;}
 .app.logmode .map{display:none;}
 .app.logmode .sheet{max-height:none; flex:1 1 auto; box-shadow:none;}
 
@@ -225,7 +227,11 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
 
 /* logs */
 .logs{list-style:none; margin:8px 0 0; padding:0;}
-.log{display:flex; gap:8px; padding:9px 0; border-bottom:1px solid #F1F5FB;}
+.log{position:relative; display:flex; gap:8px; padding:9px 0 9px 15px; border-bottom:1px solid #F1F5FB;}
+.log::before{content:""; position:absolute; left:2px; top:15px; width:6px; height:6px; border-radius:50%; background:#C6D3E4;}
+.log.alert::before{background:#DC2626;}
+.log.action::before{background:#2A61DC;}
+.log.run::before{background:#10B981;}
 .log:last-child{border-bottom:0;}
 .log .tm{flex:none; width:52px; font-size:9.5px; font-weight:800; color:#B0BDCE; font-variant-numeric:tabular-nums; padding-top:1px;}
 .log .tx{font-size:11.5px; font-weight:700; color:#27364A; line-height:1.4; letter-spacing:-.1px;}
@@ -242,6 +248,7 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
   .head2 .big{font-size:14.5px;}
   .logs .log{padding:7px 0;}
 }
+.logfoot{margin:10px 0 0; font-size:9.5px; font-weight:600; color:#AEBBCB; line-height:1.5; text-align:center;}
 .empty{margin:16px 0 6px; text-align:center; font-size:11.5px; font-weight:600; color:#9AA8BA; line-height:1.6;}
 .stats{display:flex; align-items:center; gap:5px; margin-top:4px; flex-wrap:wrap; font-size:10px; font-weight:700; color:#8A99AF; letter-spacing:-.2px;}
 .stat{display:flex; align-items:center; gap:3px;}
@@ -1300,7 +1307,10 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
   }
 
   function logPanel(){
-    var h = '<div class="head2"><div><span class="eyebrow">알림 · 대응 기록</span><p class="big">' + S.logs.length + '건의 기록</p><p class="sub">최신순 · 담당자 조치까지 남습니다</p></div></div>';
+    var nA = S.logs.filter(function(l){ return l.kind === 'alert'; }).length;
+    var nC = S.logs.filter(function(l){ return l.kind === 'action'; }).length;
+    var h = '<div class="head2"><div><span class="eyebrow">알림 · 대응 기록</span><p class="big">' + S.logs.length + '건의 기록</p><p class="sub">최신순 · 담당자 조치까지 남습니다</p></div>';
+    h += '<div class="meters"><span class="meter">알림 <b>' + nA + '</b></span><span class="meter">조치 <b>' + nC + '</b></span></div></div>';
     if (!S.logs.length){
       h += '<p class="empty">아직 기록이 없어요.<br>계획 탭에서 <b>시험 운행</b>을 시작해 보세요.</p>';
     } else {
@@ -1312,6 +1322,7 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
       h += '</ul>';
     }
     h += '<button class="btn ghost wide" data-action="full-reset" type="button" style="margin-top:10px">체험 전체 초기화</button>';
+    h += '<p class="logfoot">기록은 이 체험 화면 안에서만 남습니다 · 새로 고치면 처음 상태로 돌아갑니다</p>';
     return h;
   }
 
