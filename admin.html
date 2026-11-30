@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B3F86">
+<title>Alley 관제 · 공무원 앱 체험</title>
+<meta name="description" content="북촌 골목 제설 로봇 Alley를 직접 관제해 보세요. 루트 설정부터 장애물 대응·우회까지, 공무원 입장에서 체험하는 인터랙티브 앱.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alley 관제 · 공무원 앱 체험">
+<meta property="og:description" content="루트를 그리고, 시험 운행을 시작하고, 장애물에 대응해 보세요. 서울 골목의 제설 로봇 관제 화면을 그대로 체험할 수 있습니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#0F172A; --ink2:#1E293B; --slate:#5A6B84; --muted:#95A3B6;
+  --line:#E6EDF7; --line2:#EEF2F8;
+  --b900:#1B3F86; --b700:#2456C9; --b600:#2A61DC; --b500:#2F72F0;
+  --tint:#EFF5FF; --tint2:#F6F9FD;
+  --danger:#C42B2B; --danger2:#DC2626; --dtint:#FDECEC;
+  --green:#0B6B58;
+  --shadow:0 40px 90px -34px rgba(15,32,66,.34), 0 10px 28px -16px rgba(15,32,66,.18), 0 0 0 1px #E3EAF4;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink); background:
+    radial-gradient(72% 46% at 50% -8%, #E3EDFB 0%, rgba(227,237,251,0) 62%),
+    radial-gradient(52% 40% at 98% 110%, #E9F1FD 0%, rgba(233,241,253,0) 60%),
+    #F6F9FD;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow:hidden;
+}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
+
+/* ---------- app frame ---------- */
+.app{
+  position:relative; width:100%; max-width:430px; height:100dvh; background:#fff;
+  display:flex; flex-direction:column; overflow:hidden; isolation:isolate;
+}
+@media (min-width:560px) and (min-height:700px){
+  .app{height:min(940px, calc(100dvh - 40px)); border-radius:32px; box-shadow:var(--shadow);}
+}
+
+/* ---------- header ---------- */
+.hd{display:flex; align-items:center; gap:10px; padding:11px 14px 10px; background:#fff; flex:0 0 auto;}
+.logo{width:36px; height:36px; border-radius:11px; flex:none; display:grid; place-items:center;
+  background:linear-gradient(155deg,#1B3F86 0%,#2456C9 100%); box-shadow:0 7px 15px -6px rgba(27,63,134,.6);}
+.brand h1{margin:0; font-size:18px; font-weight:800; letter-spacing:-.5px; line-height:1.1;}
+.brand p{margin:3px 0 0; font-size:10.5px; font-weight:600; color:#7A8AA3; letter-spacing:-.1px;}
+.st{margin-left:auto; display:flex; align-items:center; gap:6px; height:28px; padding:0 10px 0 8px;
+  border-radius:999px; background:var(--tint); border:1px solid #D5E3FB; color:#123A85;
+  font-size:10.5px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; flex:none;}
+.st .dot{width:6px; height:6px; border-radius:50%; background:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.16); flex:none;}
+.st .id{opacity:.9;}
+.st .bar{width:1px; height:11px; background:#C6D8F3;}
+.st.alarm{background:#FDF0F0; border-color:#F3CCCC; color:#9B1C1C;}
+.st.alarm .dot{background:#DC2626; box-shadow:0 0 0 3px rgba(220,38,38,.15);}
+.st.alarm .bar{background:#F0C4C4;}
+.st.run{background:#EAF6F0; border-color:#CBE9DA; color:#14664B;}
+.st.run .dot{background:#10B981;}
+.st.idle{background:#F2F5FA; border-color:#E3EAF4; color:#586A85;}
+.st.idle .dot{background:#94A6BE; box-shadow:none;}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex; background:#fff; border-bottom:1px solid var(--line2); flex:0 0 auto;}
+.tab{flex:1; height:43px; position:relative; font-size:13.5px; font-weight:700; color:#8A99AF; letter-spacing:-.2px;}
+.tab[aria-selected="true"]{color:var(--ink);}
+.tab[aria-selected="true"]::after{content:""; position:absolute; left:16%; right:16%; bottom:-1px; height:3px;
+  border-radius:3px 3px 0 0; background:linear-gradient(90deg,#1B3F86,#2A61DC);}
+.tab .badge{position:absolute; top:9px; margin-left:3px; width:7px; height:7px; border-radius:50%; background:var(--danger2);
+  box-shadow:0 0 0 3px rgba(220,38,38,.14); animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- alert banner ---------- */
+.banner{margin:9px 12px 0; padding:9px 11px; border-radius:16px; display:flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg,#FFF8F8 0%,#FDECEC 100%); border:1px solid #F2CBCB;
+  box-shadow:0 12px 26px -18px rgba(180,38,38,.7); flex:0 0 auto; text-align:left;
+  animation:drop .26s cubic-bezier(.2,.8,.3,1);}
+@keyframes drop{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+.banner[hidden]{display:none;}
+.bico{width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center;
+  background:linear-gradient(150deg,#E05050,#C02222); box-shadow:0 8px 16px -8px rgba(190,40,40,.9);
+  animation:icoPulse 1.8s ease-in-out infinite;}
+@keyframes icoPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.28),0 8px 16px -8px rgba(190,40,40,.9)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0),0 8px 16px -8px rgba(190,40,40,.9)}}
+.btxt{min-width:0; flex:1;}
+.brow{display:flex; align-items:center; gap:7px;}
+.btag{font-size:10px; font-weight:800; color:#C42B2B; letter-spacing:.3px; background:#FBE1E1; border-radius:5px; padding:2px 6px;}
+.btm{font-size:10px; font-weight:700; color:#B08A8A;}
+.btitle{display:block; margin:4px 0 0; font-size:13.5px; font-weight:800; color:#211010; letter-spacing:-.4px; line-height:1.2;}
+.bsub{display:block; margin:2px 0 0; font-size:11px; font-weight:600; color:#9A5B5B; letter-spacing:-.1px;}
+.barrow{color:#C99A9A; font-size:20px; line-height:1; padding-right:2px;}
+
+/* ---------- map ---------- */
+.map{position:relative; flex:1 1 auto; min-height:210px; overflow:hidden; background:#F1F5FB;
+  border-top:1px solid var(--line2); border-bottom:1px solid var(--line2);}
+.map > svg#mapSvg{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.match{position:absolute; right:52px; top:10px; height:30px; padding:0 10px; border-radius:10px;
+  background:rgba(255,255,255,.94); border:1px solid #E1E9F4; box-shadow:0 6px 16px -10px rgba(15,32,66,.5);
+  display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; color:#26364F; letter-spacing:-.2px;
+  backdrop-filter:blur(6px);}
+.match b{font-size:11px; font-weight:800; color:#0F172A;}
+.match i{font-style:normal; color:#95A3B6; font-weight:700;}
+.match .gap{width:1px; height:10px; background:#DCE5F1;}
+.compass{position:absolute; right:10px; top:10px; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.94);
+  border:1px solid #E1E9F4; box-shadow:0 6px 16px -10px rgba(15,32,66,.5); display:grid; place-items:center;}
+.tools{position:absolute; right:9px; top:34%; display:flex; flex-direction:column; gap:9px; align-items:flex-end;}
+.tool{width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:#fff;
+  box-shadow:0 8px 18px -10px rgba(15,32,66,.55), 0 1px 2px rgba(15,32,66,.08);
+  border:1px solid #E7EEF8; color:#3B4E6B; transition:background .16s, color .16s, box-shadow .16s, transform .12s;}
+.tool:active{transform:scale(.95);}
+.tool.on{background:linear-gradient(150deg,#1B3F86 0%,#2A61DC 100%); color:#fff; border-color:transparent;
+  box-shadow:0 12px 24px -12px rgba(30,72,160,.85);}
+.tool.warn{color:#B91C1C;}
+.tool[aria-pressed="true"]{outline:0;}
+.toolcap{position:absolute; right:57px; padding:0 8px; height:24px; display:flex; align-items:center; border-radius:8px;
+  background:rgba(23,25,30,.82); color:#fff; font-size:10px; font-weight:700; letter-spacing:-.2px; white-space:nowrap;
+  backdrop-filter:blur(4px);}
+
+/* map svg bits */
+.rd-name{font-family:"Pretendard Variable",Pretendard,sans-serif; font-weight:700;}
+.hit{fill:transparent; cursor:pointer;}
+.spot{cursor:pointer; outline:none;}
+.spot .ring{transition:stroke .18s, fill .18s;}
+.spot:focus-visible .ring{stroke:#2F72F0;}
+.spot .num{font-family:"Pretendard Variable",Pretendard,sans-serif; font-weight:800; pointer-events:none;}
+.mid{cursor:pointer;}
+.mid .c{transition:fill .16s, stroke .16s;}
+.robotPulse{transform-box:fill-box; transform-origin:center; animation:rp 2.4s ease-out infinite;}
+@keyframes rp{0%{opacity:.45; transform:scale(.6)}70%{opacity:0; transform:scale(1.9)}100%{opacity:0; transform:scale(1.9)}}
+.alertPulse{transform-box:fill-box; transform-origin:center; animation:ap 1.5s ease-out infinite;}
+@keyframes ap{0%{opacity:.55; transform:scale(.65)}80%{opacity:0; transform:scale(1.75)}100%{opacity:0; transform:scale(1.75)}}
+
+/* ---------- sheet ---------- */
+.sheet{position:relative; z-index:3; flex:0 0 auto; max-height:60%; overflow-y:auto; overscroll-behavior:contain;
+  background:#fff; border-radius:22px 22px 0 0; box-shadow:0 -14px 34px -18px rgba(15,32,66,.28);
+  padding:0 14px calc(12px + env(safe-area-inset-bottom));}
+.sheet::-webkit-scrollbar{width:0;}
+.handle{width:38px; height:4px; border-radius:3px; background:#E4EAF2; margin:6px auto 8px;}
+.app.logmode .map{display:none;}
+.app.logmode .sheet{max-height:none; flex:1 1 auto; box-shadow:none;}
+
+.eyebrow{display:block; font-size:9.5px; font-weight:800; letter-spacing:1.3px; color:#95A3B6;}
+.guide{margin:4px 0 0; font-size:11.5px; font-weight:600; color:#5A6B84; line-height:1.45; letter-spacing:-.1px; min-height:17px;}
+.guide.err{color:#B3261E; animation:shake .3s;}
+.guide.ok{color:#0B6B58;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.secrow{display:flex; align-items:baseline; justify-content:space-between; margin:9px 0 5px;}
+.secrow b{font-size:11px; font-weight:800; color:#5B6C86; letter-spacing:-.1px;}
+.secrow span{font-size:10px; font-weight:700; color:#A9B6C7;}
+.mini{display:flex; gap:6px;}
+.mini button{height:26px; padding:0 9px; border-radius:8px; background:#F3F7FC; border:1px solid #E6EDF7;
+  font-size:10px; font-weight:800; color:#5A6B84; letter-spacing:-.2px;}
+.mini button:active{background:#EAF1FA;}
+
+.mods{display:flex; gap:7px;}
+.mod{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:6px; padding:6px 7px; border-radius:12px;
+  border:1px solid var(--line); background:var(--tint2); text-align:left;}
+.mod .ic{width:24px; height:24px; border-radius:8px; flex:none; display:grid; place-items:center; background:#E6EDF8;}
+.mod .nm{display:block; font-size:11.5px; font-weight:800; letter-spacing:-.4px; line-height:1.15; color:#172033; white-space:nowrap;}
+.mod .sub{display:block; font-size:8.5px; font-weight:700; color:#8A99AF; margin-top:2px; white-space:nowrap;}
+.mod.sel{background:linear-gradient(150deg,#1B3F86 0%,#2B62DC 100%); border-color:#2B62DC;
+  box-shadow:0 12px 24px -14px rgba(30,72,160,.8);}
+.mod.sel .ic{background:rgba(255,255,255,.18);}
+.mod.sel .nm{color:#fff;} .mod.sel .sub{color:#C4D8FF;}
+
+.kv{display:flex; gap:7px; margin-top:7px;}
+.kvitem{flex:1 1 0; min-width:0; border:1px solid var(--line); background:#fff; border-radius:12px;
+  padding:5px 9px; display:flex; flex-direction:column; gap:2px; text-align:left;}
+.kvitem span{font-size:8.5px; font-weight:800; letter-spacing:.7px; color:#9AA8BA;}
+.kvitem b{font-size:12px; font-weight:800; color:#1E293B; letter-spacing:-.3px;}
+.kvitem{position:relative;}
+.kvitem i{position:absolute; right:9px; top:50%; transform:translateY(-50%); font-style:normal; font-size:11px; color:#B4C1D2;}
+
+.safety{display:flex; align-items:center; gap:7px; margin-top:5px; padding:5px 9px; border-radius:11px;
+  background:var(--tint2); border:1px solid var(--line); font-size:10.5px; font-weight:700; color:#5A6B84; letter-spacing:-.2px;}
+.safety b{color:#1E293B; font-weight:800;}
+
+.cta{width:100%; min-height:45px; margin-top:7px; border-radius:15px; display:flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(120deg,#1B3F86 0%,#2A61DC 62%,#2F72F0 100%); color:#fff;
+  font-size:14px; font-weight:800; letter-spacing:-.3px; box-shadow:0 16px 28px -16px rgba(28,68,152,.9);}
+.cta:active{transform:translateY(1px);}
+.cta .arw{width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.18); display:grid; place-items:center;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:7px;}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-top:7px;}
+.btn{flex:1 1 0; min-width:0; min-height:42px; border-radius:13px; border:1px solid #E1E9F4; background:#fff;
+  color:#1E293B; font-size:12px; font-weight:800; letter-spacing:-.3px; display:flex; align-items:center; justify-content:center; gap:5px;
+  padding:0 6px; white-space:nowrap;}
+.btn:active{transform:translateY(1px);}
+.btn.primary{background:linear-gradient(120deg,#1B3F86 0%,#2A61DC 62%,#2F72F0 100%); color:#fff; border:0;
+  box-shadow:0 14px 24px -16px rgba(28,68,152,.95);}
+.btn.danger{background:var(--dtint); border-color:#F3CCCC; color:#B3261E;}
+.btn.ghost{background:var(--tint2); border-color:#E6EDF7; color:#5A6B84;}
+.btn.on{background:#EAF1FD; border-color:#CBE0FF; color:#1B4FC0;}
+.btn[disabled]{opacity:.45; color:#8494A9;}
+.btn.wide{width:100%; flex:none;}
+.btn .led{width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.7;}
+
+.head2{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-top:2px;}
+.head2 .big{margin:2px 0 0; font-size:15.5px; font-weight:800; letter-spacing:-.5px; color:#172033; line-height:1.2;}
+.head2 .sub{margin:3px 0 0; font-size:10.5px; font-weight:700; color:#8A99AF; letter-spacing:-.1px;}
+.meters{display:flex; flex-direction:column; gap:4px; flex:none;}
+.meter{display:flex; align-items:center; gap:5px; height:19px; padding:0 7px; border-radius:7px; background:#F5F8FD; border:1px solid #E8EFF8;
+  font-size:9px; font-weight:700; color:#8A99AF;}
+.meter b{font-size:10.5px; font-weight:800; color:#1E293B;}
+.meter.low b{color:#C2410C;}
+
+.cam{display:flex; gap:9px; align-items:center; margin-top:9px; padding:7px; border-radius:13px; background:#F7FAFD; border:1px solid #E6EDF7;
+  animation:drop .22s ease;}
+.cam .shot{width:146px; height:82px; border-radius:9px; overflow:hidden; flex:none; background:#16202E; box-shadow:0 8px 16px -10px rgba(15,32,66,.7);}
+.cam .shot svg{position:static; width:146px; height:82px; display:block;}
+.cam .meta{min-width:0;}
+.cam .meta .k{font-size:8.5px; font-weight:800; letter-spacing:.7px; color:#9AA8BA;}
+.cam .meta .v{margin-top:3px; font-size:11.5px; font-weight:800; color:#1E293B; letter-spacing:-.3px; line-height:1.35;}
+.cam .meta .live{margin-top:4px; font-size:9px; font-weight:700; color:#7B8AA1; display:flex; align-items:center; gap:4px;}
+.cam .meta .live i{width:5px; height:5px; border-radius:50%; background:#DC2626; display:inline-block;}
+
+.note{margin-top:8px; padding:8px 10px; border-radius:11px; background:#F6F9FD; border:1px solid #E8EFF8;
+  font-size:10.5px; font-weight:600; color:#5A6B84; line-height:1.45; letter-spacing:-.1px;}
+.note b{color:#1E293B;}
+
+/* logs */
+.logs{list-style:none; margin:8px 0 0; padding:0;}
+.log{display:flex; gap:8px; padding:9px 0; border-bottom:1px solid #F1F5FB;}
+.log:last-child{border-bottom:0;}
+.log .tm{flex:none; width:52px; font-size:9.5px; font-weight:800; color:#B0BDCE; font-variant-numeric:tabular-nums; padding-top:1px;}
+.log .tx{font-size:11.5px; font-weight:700; color:#27364A; line-height:1.4; letter-spacing:-.1px;}
+.log .cat{display:inline-block; margin-right:5px; font-size:8.5px; font-weight:800; letter-spacing:.3px; border-radius:4px; padding:1px 4px; vertical-align:1px;}
+.log.alert .cat{background:#FBE1E1; color:#B3261E;}
+.log.action .cat{background:#E7EEFC; color:#1B4FC0;}
+.log.run .cat{background:#E7F5EF; color:#0B6B58;}
+.log.alert .tx{color:#9B1C1C;}
+@media (max-height:720px){
+  .mod{padding:5px 6px;} .mod .ic{width:22px; height:22px;}
+  .safety{display:none;}
+  .cta{min-height:42px;} .cta .tt{font-size:13px;}
+  .guide{font-size:11px;}
+  .head2 .big{font-size:14.5px;}
+  .logs .log{padding:7px 0;}
+}
+.empty{margin:16px 0 6px; text-align:center; font-size:11.5px; font-weight:600; color:#9AA8BA; line-height:1.6;}
+.stats{display:flex; align-items:center; gap:5px; margin-top:4px; flex-wrap:wrap; font-size:10px; font-weight:700; color:#8A99AF; letter-spacing:-.2px;}
+.stat{display:flex; align-items:center; gap:3px;}
+.stat b{color:#33455F; font-size:10.5px; font-weight:800;}
+.stat + .stat::before{content:"·"; margin-right:5px; color:#C3CEDD;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="hd">
+    <div class="logo" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+        <path d="M5.8 18.6c0-4.6 3.3-5.7 6.1-5.7s6.1-1.1 6.1-5.6" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
+        <circle cx="5.8" cy="18.6" r="2.3" fill="#fff"/>
+        <circle cx="18" cy="6.6" r="2.3" fill="#A6C4FF"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>Alley 관제</h1>
+      <p>종로구 북촌 제설 1구역</p>
+    </div>
+    <div class="st idle" id="status"><span class="dot"></span><span class="id">Alley #01</span><span class="bar"></span><span class="tx">대기 중</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="앱 탭">
+    <button class="tab" role="tab" id="tab-plan" aria-selected="true" aria-controls="panel" data-action="tab" data-tab="plan">계획</button>
+    <button class="tab" role="tab" id="tab-watch" aria-selected="false" aria-controls="panel" data-action="tab" data-tab="watch">관제<span id="tabBadge"></span></button>
+    <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="panel" data-action="tab" data-tab="log">기록</button>
+  </nav>
+
+  <button class="banner" id="banner" hidden data-action="go-watch" aria-live="polite">
+    <span class="bico" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3.9L21 19.4H3z" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M12 9.6v4.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="12" cy="16.6" r="1.15" fill="#fff"/>
+      </svg>
+    </span>
+    <span class="btxt">
+      <span class="brow"><span class="btag">긴급 알림</span><span class="btm" id="bannerTime">방금 도착</span></span>
+      <span class="btitle" id="bannerTitle">Alley #01 주행 중단</span>
+      <span class="bsub" id="bannerSub">북촌로 45길 · 장애물 감지</span>
+    </span>
+    <span class="barrow" aria-hidden="true">›</span>
+  </button>
+
+  <div class="map" id="map">
+    <svg id="mapSvg" viewBox="-28 150 900 910" preserveAspectRatio="xMidYMax slice" role="img"
+         aria-label="북촌로 45길과 계동4길 골목 지도. 갈림길을 눌러 루트를 정할 수 있습니다.">
+      <defs>
+        <pattern id="noHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#E45B5B" stroke-width="3" opacity=".26"/>
+        </pattern>
+        <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2F6BE8"/><stop offset="1" stop-color="#1D4ED8"/>
+        </linearGradient>
+        <linearGradient id="botGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#31415B"/><stop offset="1" stop-color="#131B28"/>
+        </linearGradient>
+        <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4.5" flood-color="#0F203F" flood-opacity=".22"/>
+        </filter>
+      </defs>
+
+      <rect x="0" y="0" width="844" height="1240" fill="#F1F5FB"/>
+
+      <!-- ===== blocks ===== -->
+      <g stroke="#D3DEED" stroke-width="1.6">
+        <rect x="30" y="26" width="140" height="172" rx="9" fill="#E7EDF6"/>
+        <rect x="196" y="18" width="134" height="180" rx="9" fill="#E7EDF6"/>
+        <rect x="352" y="34" width="118" height="164" rx="9" fill="#E7EDF6"/>
+        <rect x="492" y="22" width="152" height="176" rx="9" fill="#E7EDF6"/>
+        <rect x="668" y="30" width="148" height="168" rx="9" fill="#E7EDF6"/>
+
+        <rect x="22" y="300" width="134" height="150" rx="9" fill="#E7EDF6"/>
+        <rect x="22" y="472" width="134" height="160" rx="9" fill="#E7EDF6"/>
+        <rect x="22" y="690" width="134" height="298" rx="9" fill="#E7EDF6"/>
+
+        <rect x="200" y="300" width="288" height="148" rx="9" fill="#E7EDF6"/>
+        <rect x="200" y="470" width="288" height="160" rx="9" fill="#E7EDF6"/>
+        <rect x="510" y="300" width="132" height="190" rx="9" fill="#E7EDF6"/>
+
+        <rect x="200" y="692" width="92" height="296" rx="9" fill="#E7EDF6"/>
+        <rect x="480" y="692" width="158" height="296" rx="9" fill="#E7EDF6"/>
+        <rect x="312" y="834" width="164" height="166" rx="9" fill="#E7EDF6"/>
+
+        <rect x="686" y="300" width="84" height="160" rx="8" fill="#E7EDF6"/>
+        <rect x="686" y="480" width="84" height="150" rx="8" fill="#E7EDF6"/>
+        <rect x="686" y="748" width="84" height="240" rx="8" fill="#E7EDF6"/>
+
+        <rect x="200" y="1030" width="290" height="180" rx="9" fill="#E7EDF6"/>
+        <rect x="520" y="1030" width="150" height="180" rx="9" fill="#E7EDF6"/>
+        <rect x="24" y="1030" width="132" height="180" rx="9" fill="#E7EDF6"/>
+        <rect x="686" y="1030" width="84" height="180" rx="8" fill="#E7EDF6"/>
+      </g>
+
+      <!-- building footprints -->
+      <g fill="#DDE6F3" stroke="#CBD8EA" stroke-width="1.3">
+        <rect x="44" y="40" width="50" height="44" rx="3"/><rect x="102" y="40" width="54" height="44" rx="3"/><rect x="44" y="96" width="54" height="40" rx="3"/><rect x="44" y="148" width="112" height="34" rx="3"/>
+        <rect x="210" y="32" width="48" height="46" rx="3"/><rect x="266" y="32" width="50" height="46" rx="3"/><rect x="210" y="90" width="106" height="40" rx="3"/><rect x="210" y="142" width="106" height="44" rx="3"/>
+        <rect x="366" y="48" width="90" height="40" rx="3"/><rect x="366" y="100" width="42" height="84" rx="3"/><rect x="416" y="100" width="40" height="84" rx="3"/>
+        <rect x="506" y="36" width="60" height="46" rx="3"/><rect x="574" y="36" width="54" height="46" rx="3"/><rect x="506" y="92" width="122" height="40" rx="3"/><rect x="506" y="144" width="58" height="40" rx="3"/><rect x="572" y="144" width="56" height="40" rx="3"/>
+        <rect x="682" y="44" width="54" height="46" rx="3"/><rect x="744" y="44" width="58" height="46" rx="3"/><rect x="682" y="100" width="120" height="40" rx="3"/><rect x="682" y="152" width="120" height="32" rx="3"/>
+        <rect x="36" y="314" width="106" height="52" rx="3"/><rect x="36" y="376" width="106" height="60" rx="3"/>
+        <rect x="36" y="486" width="106" height="56" rx="3"/><rect x="36" y="552" width="106" height="66" rx="3"/>
+        <rect x="36" y="704" width="106" height="58" rx="3"/><rect x="36" y="772" width="106" height="64" rx="3"/><rect x="36" y="846" width="106" height="60" rx="3"/><rect x="36" y="916" width="106" height="58" rx="3"/>
+        <rect x="214" y="314" width="124" height="62" rx="3"/><rect x="346" y="314" width="128" height="62" rx="3"/><rect x="214" y="386" width="260" height="48" rx="3"/>
+        <rect x="214" y="484" width="140" height="66" rx="3"/><rect x="362" y="484" width="112" height="66" rx="3"/><rect x="214" y="560" width="260" height="56" rx="3"/>
+        <rect x="524" y="314" width="104" height="66" rx="3"/><rect x="524" y="390" width="104" height="86" rx="3"/>
+        <rect x="214" y="706" width="64" height="120" rx="3"/><rect x="214" y="840" width="64" height="130" rx="3"/>
+        <rect x="494" y="706" width="130" height="120" rx="3"/><rect x="494" y="840" width="130" height="130" rx="3"/>
+        <rect x="700" y="314" width="56" height="60" rx="3"/><rect x="700" y="384" width="56" height="62" rx="3"/>
+        <rect x="700" y="494" width="56" height="56" rx="3"/><rect x="700" y="560" width="56" height="56" rx="3"/>
+        <rect x="700" y="762" width="56" height="100" rx="3"/><rect x="700" y="874" width="56" height="100" rx="3"/>
+        <rect x="322" y="848" width="60" height="136" rx="3"/><rect x="394" y="848" width="74" height="62" rx="3"/><rect x="394" y="916" width="74" height="68" rx="3"/>
+        <rect x="214" y="1044" width="120" height="70" rx="3"/><rect x="348" y="1044" width="126" height="70" rx="3"/><rect x="214" y="1128" width="260" height="66" rx="3"/>
+        <rect x="534" y="1044" width="122" height="70" rx="3"/><rect x="534" y="1128" width="122" height="66" rx="3"/>
+        <rect x="38" y="1044" width="104" height="66" rx="3"/><rect x="38" y="1120" width="104" height="74" rx="3"/>
+        <rect x="700" y="1044" width="56" height="66" rx="3"/><rect x="700" y="1120" width="56" height="74" rx="3"/>
+      </g>
+      <g fill="none" stroke="#C7D4E7" stroke-width="1.2" opacity=".8">
+        <rect x="56" y="50" width="26" height="24" rx="2" stroke-dasharray="3 3"/>
+        <rect x="222" y="42" width="24" height="24" rx="2" stroke-dasharray="3 3"/>
+        <rect x="380" y="58" width="62" height="22" rx="2" stroke-dasharray="3 3"/>
+        <rect x="520" y="46" width="32" height="24" rx="2" stroke-dasharray="3 3"/>
+        <rect x="694" y="54" width="30" height="26" rx="2" stroke-dasharray="3 3"/>
+        <rect x="52" y="880" width="74" height="76" rx="2" stroke-dasharray="3 3"/>
+        <rect x="230" y="1060" width="88" height="40" rx="2" stroke-dasharray="3 3"/>
+      </g>
+
+      <!-- ===== roads ===== -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M800 274C788 380 806 470 796 560C786 650 804 760 794 862C788 924 796 1000 800 1060C802 1110 798 1180 800 1244" stroke="#D7E1EF" stroke-width="32"/>
+        <path d="M800 274C788 380 806 470 796 560C786 650 804 760 794 862C788 924 796 1000 800 1060C802 1110 798 1180 800 1244" stroke="#FFFFFF" stroke-width="26"/>
+        <path d="M-30 250C120 270 250 236 400 252C550 268 660 292 874 256" stroke="#D7E1EF" stroke-width="48"/>
+        <path d="M-30 250C120 270 250 236 400 252C550 268 660 292 874 256" stroke="#FFFFFF" stroke-width="42"/>
+        <path d="M176 282V1010" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M176 282V1010" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M166 660H512" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M166 660H512" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M508 660L598 566" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M508 660L598 566" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M596 566H660" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M596 566H660" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M660 566V1005" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M660 566V1005" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M660 720H744" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M660 720H744" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M660 1005H166" stroke="#D9E3F0" stroke-width="22"/>
+        <path d="M660 1005H166" stroke="#FBFDFF" stroke-width="17"/>
+        <path d="M660 566V282" stroke="#D9E3F0" stroke-width="20"/>
+        <path d="M660 566V282" stroke="#FBFDFF" stroke-width="15"/>
+        <path d="M300 1010V1190" stroke="#D9E3F0" stroke-width="18"/>
+        <path d="M300 1010V1190" stroke="#FBFDFF" stroke-width="13"/>
+
+        <!-- 추가로 이어 붙인 골목 (관제 그래프) -->
+        <path d="M302 660V1005" stroke="#D9E3F0" stroke-width="20"/>
+        <path d="M302 660V1005" stroke="#FBFDFF" stroke-width="15"/>
+        <path d="M494 459V660" stroke="#D9E3F0" stroke-width="20"/>
+        <path d="M494 459V660" stroke="#FBFDFF" stroke-width="15"/>
+        <path d="M176 459H494" stroke="#D9E3F0" stroke-width="20"/>
+        <path d="M176 459H494" stroke="#FBFDFF" stroke-width="15"/>
+        <path d="M512 660H660" stroke="#D9E3F0" stroke-width="20"/>
+        <path d="M512 660H660" stroke="#FBFDFF" stroke-width="15"/>
+      </g>
+
+      <circle cx="752" cy="720" r="18" fill="#FBFDFF" stroke="#D9E3F0" stroke-width="9"/>
+      <circle cx="752" cy="720" r="18" fill="none" stroke="#E2E9F4" stroke-width="1.6"/>
+      <path d="M-20 250C120 270 250 236 400 252C550 268 660 292 862 256" fill="none" stroke="#E9EFF8" stroke-width="2.6" stroke-dasharray="14 12"/>
+
+      <g class="rd-name" paint-order="stroke" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">
+        <text x="232" y="252" font-size="30" fill="#6E8099" text-anchor="middle" transform="rotate(-3 232 252)">북촌로 45길</text>
+        <text x="792" y="470" font-size="26" fill="#7C8CA2" text-anchor="middle" transform="rotate(90 802 470)">계동4길</text>
+      </g>
+
+      <g fill="#BBD9C6" stroke="#A6CBAF" stroke-width="1.2">
+        <circle cx="66" cy="222" r="6.5"/><circle cx="150" cy="228" r="5.5"/>
+        <circle cx="300" cy="220" r="6.5"/><circle cx="452" cy="232" r="5.5"/>
+        <circle cx="572" cy="248" r="6.5"/><circle cx="712" cy="236" r="5.5"/>
+        <circle cx="96" cy="638" r="5"/>
+        <circle cx="806" cy="600" r="5"/><circle cx="806" cy="700" r="5"/>
+      </g>
+      <text x="470" y="120" class="rd-name" font-size="26" fill="#A8B6C9" letter-spacing="4" paint-order="stroke"
+            stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" text-anchor="middle">북촌 한옥마을</text>
+
+      <!-- ===== 계단 (진입 금지) ===== -->
+      <g>
+        <rect x="292" y="702" width="186" height="96" rx="10" fill="#FDECEC" opacity=".95"/>
+        <rect x="292" y="702" width="186" height="96" rx="10" fill="url(#noHatch)"/>
+        <rect x="292" y="702" width="186" height="96" rx="10" fill="none" stroke="#E45454" stroke-width="2.2" stroke-dasharray="7 5"/>
+        <g stroke="#E79A9A" stroke-width="2.2">
+          <path d="M304 712V788"/><path d="M324 712V788"/><path d="M344 712V788"/>
+          <path d="M364 712V788"/><path d="M384 712V788"/><path d="M404 712V788"/>
+          <path d="M424 712V788"/><path d="M444 712V788"/><path d="M464 712V788"/>
+        </g>
+      </g>
+      <g paint-order="stroke" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">
+        <circle cx="316" cy="822" r="11" fill="#DC2626"/>
+        <path d="M309 829L323 815" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        <text x="336" y="829" class="rd-name" font-size="24" fill="#C42B2B" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">계단·진입 금지</text>
+      </g>
+
+      <!-- ===== layers ===== -->
+      <g id="snowLayer"></g>
+      <g id="routeLayer">
+        <path id="routeHalo" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+        <path id="routeTravelled" fill="none" stroke="url(#routeGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="routeRemain" fill="none" stroke="#BFCEE1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+      </g>
+      <g id="banLayer"></g>
+      <g id="markLayer"></g>
+      <g id="spots"></g>
+      <g id="robotLayer">
+        <g id="robot" transform="translate(176,1005)">
+          <circle class="robotPulse" r="26" fill="#2A61DC" opacity=".35"/>
+          <circle r="19" fill="#FFFFFF" filter="url(#soft)"/>
+          <g id="robotBody">
+            <rect x="-12.5" y="-9" width="25" height="18" rx="6" fill="url(#botGrad)"/>
+            <rect x="-7" y="-4.4" width="14" height="3.4" rx="1.7" fill="#9FC0F5"/>
+            <rect x="-7" y="1.2" width="9" height="3.2" rx="1.6" fill="#5C7FB8"/>
+            <path d="M0 -13.4V-9" stroke="#1A2740" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="0" cy="-14.4" r="2.2" fill="#8FB4F2"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="match" id="match"><span id="matchLabel">예시 루트</span><span class="gap"></span><b id="matchValue">5개 지점</b><i>·</i><b id="matchValue2">303m</b></div>
+
+    <div class="compass" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+        <text x="16" y="7.6" font-size="6.6" font-weight="800" fill="#8496AE" text-anchor="middle" font-family="Pretendard">N</text>
+        <path d="M16 9.6l4.3 12.4L16 19.1z" fill="#DC4B4B"/>
+        <path d="M16 9.6l-4.3 12.4L16 19.1z" fill="#B93B3B"/>
+        <circle cx="16" cy="16" r="1.1" fill="#fff"/>
+      </svg>
+    </div>
+
+    <div class="tools" id="tools" role="group" aria-label="지도 도구">
+      <button class="tool" data-action="tool" data-tool="route" aria-pressed="true" aria-label="루트 찍기" title="루트 찍기">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 20l1.2-4.2L15.7 5.3a2.2 2.2 0 013.1 3.1L8.3 18.9z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M14.2 6.8l3.1 3.1" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
+      </button>
+      <button class="tool warn" data-action="tool" data-tool="ban" aria-pressed="false" aria-label="금지구간" title="금지구간">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M6.4 17.6L17.6 6.4" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
+      </button>
+      <button class="tool" data-action="tool" data-tool="snow" aria-pressed="false" aria-label="눈 모을 곳" title="눈 모을 곳">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3v18M4.6 7.2l14.8 9.6M19.4 7.2L4.6 16.8"/>
+          <path d="M12 6.4L9.8 4.2M12 6.4l2.2-2.2M12 17.6l-2.2 2.2M12 17.6l2.2 2.2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <section class="sheet" id="panel" role="tabpanel" aria-label="운행 계획"></section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 지도 그래프 ---------- */
+  var N = {
+    0:[176,1005], 1:[302,1005], 2:[520,1005], 3:[660,1005],
+    4:[660,720], 5:[660,566], 6:[598,566], 7:[494,660], 8:[660,660],
+    9:[494,459], 10:[176,459], 11:[176,660], 12:[302,660]
+  };
+  var EDGES = [[0,1],[1,2],[2,3],[3,4],[4,8],[8,5],[5,6],[6,7],[7,8],[7,9],[9,10],[10,11],[11,12],[12,7],[11,0],[1,12]];
+  var STAIRS = '1-12';
+  var MODULES = [
+    {nm:'제설', sub:'V-블레이드', ic:'<path d="M12 3v18M4.8 7.4l14.4 9.2M19.2 7.4L4.8 16.6" stroke-width="1.8" stroke-linecap="round"/><path d="M12 6.6L9.9 4.5M12 6.6l2.1-2.1M12 17.4l-2.1 2.1M12 17.4l2.1 2.1" stroke-width="1.6" stroke-linecap="round"/>'},
+    {nm:'브러시', sub:'배수구', ic:'<rect x="6.4" y="6.2" width="11.2" height="4.4" rx="2.2" stroke-width="1.8"/><path d="M12 2.8v3.4" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 10.8v3.4M10.7 10.8v4.8M13.3 10.8v4.8M15.8 10.8v3.4" stroke-width="1.8" stroke-linecap="round"/>'},
+    {nm:'살수', sub:'저상 노즐', ic:'<path d="M12 2.8c2.9 3.4 4.4 5.5 4.4 7.5a4.4 4.4 0 01-8.8 0c0-2 1.5-4.1 4.4-7.5z" stroke-width="1.8"/><path d="M4.4 19.6h15.2M8.6 21.8h6.8" stroke-width="1.8" stroke-linecap="round"/>'}
+  ];
+  var TRIGGERS = ['적설 감지','직접 실행','예약 실행'];
+  var TIMES = ['04–07시','05–08시','23–02시'];
+  var M_PER_UNIT = 0.35;
+  var PX_SPEED = 58;      // 지도 단위/초 (1배속)
+
+  /* ---------- 상태 ---------- */
+  var S = fresh();
+
+  function fresh(){
+    return {
+      tab:'plan', tool:'route',
+      route:[0,11,12,7,6,5], history:[], ban:['10-9'], snow:[11],
+      module:0, trigger:0, time:0,
+      run:'idle', path:[], i:0, f:0, speed:1, heading:0,
+      issue:null, blockedEdge:null, atEdge:null, cam:false,
+      msgType:'', msg:'', logs:[]
+    };
+  }
+
+  var app = document.getElementById('app');
+  var panel = document.getElementById('panel');
+  var mapSvg = document.getElementById('mapSvg');
+  var routeHalo = document.getElementById('routeHalo');
+  var routeTravelled = document.getElementById('routeTravelled');
+  var routeRemain = document.getElementById('routeRemain');
+  var spotsLayer = document.getElementById('spots');
+  var banLayer = document.getElementById('banLayer');
+  var snowLayer = document.getElementById('snowLayer');
+  var markLayer = document.getElementById('markLayer');
+  var robot = document.getElementById('robot');
+  var robotBody = document.getElementById('robotBody');
+  var statusEl = document.getElementById('status');
+  var banner = document.getElementById('banner');
+  var toolsEl = document.getElementById('tools');
+  var matchLabel = document.getElementById('matchLabel');
+  var matchValue = document.getElementById('matchValue');
+  var matchValue2 = document.getElementById('matchValue2');
+
+  /* ---------- 유틸 ---------- */
+  function key(a,b){ return Math.min(a,b) + '-' + Math.max(a,b); }
+  function edgeKey(e){ return key(e[0], e[1]); }
+  function dist(a,b){ return Math.hypot(N[b][0]-N[a][0], N[b][1]-N[a][1]); }
+  function pathLen(ids){ var t=0; for(var k=1;k<ids.length;k++) t += dist(ids[k-1], ids[k]); return t; }
+  function meters(units){ return Math.round(units * M_PER_UNIT); }
+  function etaMin(units){ return Math.max(1, Math.round(meters(units) / 50)); }
+  function now(seconds){
+    var d = new Date(), p = function(n){ return (n<10?'0':'')+n; };
+    return p(d.getHours())+':'+p(d.getMinutes())+(seconds ? ':'+p(d.getSeconds()) : '');
+  }
+  function locked(){ return S.run === 'moving' || S.run === 'paused' || S.run === 'alert' || S.run === 'dispatched'; }
+
+  /* ---------- BFS ---------- */
+  function find(from, to, blocked){
+    if (from === to) return [from];
+    var prev = {}; prev[from] = -1;
+    var q = [from];
+    while (q.length){
+      var c = q.shift();
+      for (var k=0;k<EDGES.length;k++){
+        var a = EDGES[k][0], b = EDGES[k][1];
+        var n = a === c ? b : (b === c ? a : -1);
+        if (n < 0) continue;
+        if (prev[n] !== undefined) continue;
+        if (blocked.indexOf(key(a,b)) >= 0) continue;
+        prev[n] = c;
+        if (n === to){
+          var out = [], x = to;
+          while (x !== -1){ out.unshift(x); x = prev[x]; }
+          return out;
+        }
+        q.push(n);
+      }
+    }
+    return null;
+  }
+
+  function routeEdges(ids){
+    var r = [];
+    for (var k=1;k<ids.length;k++) r.push(key(ids[k-1], ids[k]));
+    return r;
+  }
+
+  function problems(){
+    if (S.route.length < 2) return '지도에서 루트를 먼저 그려 주세요.';
+    var used = routeEdges(S.route);
+    if (used.indexOf(STAIRS) >= 0) return '루트에 계단이 있어요. 무한궤도 로봇의 계단 주행은 설정할 수 없습니다.';
+    if (used.some(function(k){ return S.ban.indexOf(k) >= 0; })) return '루트가 금지구간을 지나요. 루트나 금지구간을 수정하세요.';
+    if (S.module === 0 && S.snow.length === 0) return '눈을 모을 곳을 한 곳 이상 지정하세요.';
+    return '';
+  }
+
+  /* ---------- 로그 ---------- */
+  function log(text, kind){
+    S.logs.unshift({ t: now(true), text: text, kind: kind || 'run' });
+    if (S.logs.length > 60) S.logs.pop();
+  }
+
+  /* ---------- 상태 변경 ---------- */
+  function set(patch){
+    for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch,k)) S[k] = patch[k];
+    render();
+  }
+
+  function setMsg(t, type){
+    S.msg = t || '';
+    S.msgType = t ? (type || 'err') : '';
+    render();
+  }
+
+  /* ---------- 시작/종료 ---------- */
+  function startRun(){
+    var why = problems();
+    if (why){ setMsg(why, 'err'); return; }
+    S.run = 'moving'; S.path = S.route.slice(); S.i = 0; S.f = 0; S.speed = 1;
+    S.tab = 'watch'; S.issue = null; S.blockedEdge = null; S.atEdge = null; S.cam = false; S.msg = '';
+    log(MODULES[S.module].nm + ' 시험 운행 시작 · ' + S.route.length + '개 지점', 'run');
+    render();
+  }
+
+  function finishRun(){
+    var home = S.path[S.path.length-1] === 0;
+    S.run = 'finished'; S.i = Math.max(0, S.path.length-1); S.f = 1;
+    log(home ? '대기소 도착 · 운행 마침' : '설정한 루트 운행 완료', 'run');
+    render();
+  }
+
+  function returnHome(reason){
+    var c = S.path[S.path.length ? S.i : 0];
+    var blocked = S.ban.concat([STAIRS]);
+    if (S.issue === 'obstacle' && S.blockedEdge) blocked.push(S.blockedEdge);
+    var way = find(c, 0, blocked);
+    if (!way || way.length < 2){
+      if (c === 0){ finishRun(); return; }
+      setMsg('복귀할 수 있는 길이 없어요. 현장 출동을 요청하세요.', 'err');
+      return;
+    }
+    S.issue = null; S.blockedEdge = null; S.cam = false;
+    S.run = 'moving'; S.path = way; S.i = 0; S.f = 0; S.msg = ''; S.atEdge = null;
+    log('담당자: ' + (reason || '대기소 복귀 명령') + ' · ' + (way.length-1) + '개 구간', 'action');
+    render();
+  }
+
+  function detour(){
+    var a = S.path[S.i], b = S.path[S.i+1];
+    if (b === undefined){ setMsg('지금은 우회할 구간이 없어요.', 'err'); return; }
+    var dest = S.path[S.path.length-1];
+    var blocked = S.ban.concat([STAIRS, key(a,b)]);
+    var way = find(a, dest, blocked);
+    if (!way || way.length < 2){
+      way = find(a, b, blocked);
+      if (!way || way.length < 2){
+        setMsg('우회로가 없어요. 대기소로 복귀하거나 현장 출동을 요청하세요.', 'err');
+        return;
+      }
+      S.path = S.path.slice(0, S.i+1).concat(way.slice(1), S.path.slice(S.i+2));
+    } else {
+      S.path = S.path.slice(0, S.i+1).concat(way.slice(1));
+    }
+    S.f = 0; S.run = 'moving'; S.issue = null; S.cam = false; S.msg = ''; S.atEdge = null;
+    S.blockedEdge = null;
+    log('담당자: 우회로 탐색 · ' + (S.path.length - S.i - 1) + '개 구간 우회 후 재출발', 'action');
+    render();
+  }
+
+  function label(id){
+    if (id === 0) return '대기소';
+    return '갈림길 ' + id;
+  }
+
+  function playTrouble(kind){
+    if (S.run !== 'moving' && S.run !== 'paused') return;
+    var a = S.path[S.i], b = S.path[S.i+1];
+    if (b === undefined){ a = S.path[S.path.length-2]; b = S.path[S.path.length-1]; }
+    S.atEdge = key(a,b);
+    S.issue = kind; S.run = 'alert'; S.cam = false; S.msg = '';
+    S.blockedEdge = kind === 'obstacle' ? S.atEdge : null;
+    S.tab = 'watch';
+    var txt = { obstacle:'장애물 감지 · 전방 주행로 통과 불가', comm:'통신 끊김 · 로봇 자체 정지', battery:'배터리 부족 · 일시 정지' }[kind];
+    log('알림: ' + txt, 'alert');
+    render();
+  }
+
+  function act(name){
+    switch(name){
+      case 'tab':
+        break;
+      case 'tool':
+        if (locked()) break;
+        S.tool = this.getAttribute('data-tool'); S.msg = '';
+        render();
+        break;
+      case 'node':
+        onNode(parseInt(this.getAttribute('data-id'), 10));
+        break;
+      case 'edge':
+        onEdge(this.getAttribute('data-edge'));
+        break;
+      case 'stairs':
+        setMsg('계단 구간이에요. 무한궤도 로봇의 계단 주행은 설정할 수 없습니다.', 'err');
+        break;
+      case 'undo':
+        if (locked()) break;
+        if (S.history.length){
+          S.route = S.history[S.history.length-1];
+          S.history = S.history.slice(0,-1);
+          S.msg = '';
+          render();
+        } else setMsg('되돌릴 변경이 없어요.', 'err');
+        break;
+      case 'reset-plan':
+        if (locked()) break;
+        S.history = S.history.concat([S.route]);
+        S.route = [0]; S.ban = []; S.snow = []; S.msg = '';
+        log('계획 초기화', 'action');
+        render();
+        break;
+      case 'module':
+        if (locked()) break;
+        S.module = parseInt(this.getAttribute('data-i'), 10); S.msg = '';
+        render();
+        break;
+      case 'trigger':
+        if (locked()) break;
+        S.trigger = (S.trigger + 1) % TRIGGERS.length; S.msg = '';
+        render();
+        break;
+      case 'time':
+        if (locked()) break;
+        S.time = (S.time + 1) % TIMES.length; S.msg = '';
+        render();
+        break;
+      case 'start':
+        startRun();
+        break;
+      case 'nearer':
+        S.tab = 'watch'; S.msg = '';
+        render();
+        break;
+      case 'pause':
+        if (S.run === 'moving'){ S.run = 'paused'; log('담당자: 일시 정지', 'action'); render(); }
+        else if (S.run === 'paused'){ S.run = 'moving'; log('담당자: 다시 출발', 'action'); render(); }
+        break;
+      case 'speed':
+        S.speed = S.speed === 1 ? 3 : 1;
+        render();
+        break;
+      case 'home':
+        returnHome(S.run === 'alert' && S.issue === 'battery' ? '충전을 위해 대기소 복귀' : '대기소 복귀 명령');
+        return;
+      case 'end':
+        S.run = 'idle'; S.tab = 'plan'; S.issue = null; S.path = []; S.i = 0; S.f = 0; S.cam = false; S.atEdge = null;
+        log('담당자: 시험 운행 종료', 'action');
+        render();
+        break;
+      case 'trouble':
+        playTrouble(this.getAttribute('data-kind'));
+        break;
+      case 'cam':
+        S.cam = !S.cam; render();
+        break;
+      case 'detour':
+        detour(); return;
+      case 'dispatch':
+        S.issue = null; S.run = 'dispatched'; S.cam = false;
+        log('담당자: 현장 출동 요청 · 로봇 정지 유지', 'action');
+        render();
+        break;
+      case 'recover':
+        S.issue = null; S.run = 'moving'; S.msg = '';
+        log('담당자: 통신 복구 확인 · 재출발', 'action');
+        render();
+        break;
+      case 'full-reset':
+        S.issue = null;
+        S = fresh();
+        log('체험 전체 초기화 · 예시 계획으로 복귀', 'action');
+        render();
+        break;
+      case 'go-watch':
+        S.tab = 'watch'; render();
+        break;
+    }
+  }
+
+  function onNode(id){
+    if (locked() || S.tab !== 'plan') return;
+    if (S.tool === 'snow'){
+      var has = S.snow.indexOf(id) >= 0;
+      S.snow = has ? S.snow.filter(function(v){ return v !== id; }) : S.snow.concat([id]);
+      S.msg = '';
+      render();
+      return;
+    }
+    if (S.tool === 'ban') return;
+    var last = S.route[S.route.length-1];
+    if (id === last) return;
+    var way = find(last, id, S.ban);
+    if (!way){ setMsg('금지구간 때문에 이어지는 길이 없어요. 금지구간을 먼저 풀어 주세요.', 'err'); return; }
+    S.history = S.history.concat([S.route]);
+    S.route = S.route.concat(way.slice(1));
+    S.msg = '';
+    render();
+  }
+
+  function onEdge(id){
+    if (locked() || S.tab !== 'plan') return;
+    var has = S.ban.indexOf(id) >= 0;
+    S.ban = has ? S.ban.filter(function(v){ return v !== id; }) : S.ban.concat([id]);
+    S.msg = '';
+    render();
+  }
+
+  /* ---------- 렌더 ---------- */
+  function render(){
+    var st = statusInfo();
+    statusEl.className = 'st ' + st.cls;
+    statusEl.querySelector('.tx').textContent = st.text;
+
+    document.getElementById('tab-plan').setAttribute('aria-selected', S.tab === 'plan');
+    document.getElementById('tab-watch').setAttribute('aria-selected', S.tab === 'watch');
+    document.getElementById('tab-log').setAttribute('aria-selected', S.tab === 'log');
+    document.getElementById('tabBadge').innerHTML = (S.run === 'alert') ? '<span class="badge"></span>' : '';
+    app.classList.toggle('logmode', S.tab === 'log');
+
+    renderBanner();
+    renderTools();
+    renderSpots();
+    renderBan();
+    renderSnow();
+    renderMarks();
+    renderRoute();
+    renderRobot();
+    renderMatch();
+    renderPanel();
+  }
+
+  function statusInfo(){
+    if (S.run === 'alert') return { cls:'alarm', text:'운행 중단' };
+    if (S.run === 'dispatched') return { cls:'alarm', text:'출동 대기' };
+    if (S.run === 'moving') return { cls:'run', text:'운행 중' };
+    if (S.run === 'paused') return { cls:'run', text:'일시 정지' };
+    if (S.run === 'finished') return { cls:'idle', text:'운행 완료' };
+    return { cls:'idle', text:'경로 설정 중' };
+  }
+
+  function renderBanner(){
+    var show = S.run === 'alert' || S.run === 'dispatched';
+    banner.hidden = !show;
+    if (!show) return;
+    var t = document.getElementById('bannerTitle');
+    var s = document.getElementById('bannerSub');
+    var tm = document.getElementById('bannerTime');
+    if (S.run === 'dispatched'){
+      t.textContent = 'Alley #01 현장 출동 대기';
+      s.textContent = '담당자 출동 요청 · 로봇 정지 유지';
+      tm.textContent = now();
+    } else if (S.issue === 'obstacle'){
+      t.textContent = 'Alley #01 주행 중단';
+      s.textContent = '북촌로 45길 · 경로 전방 적치물 감지';
+      tm.textContent = now();
+    } else if (S.issue === 'comm'){
+      t.textContent = 'Alley #01 통신 두절';
+      s.textContent = '로봇 자체 정지 · 마지막 확인 위치 표시';
+      tm.textContent = now();
+    } else {
+      t.textContent = 'Alley #01 배터리 부족';
+      s.textContent = '일시 정지 · 충전 거점 복귀 필요';
+      tm.textContent = now();
+    }
+  }
+
+  function renderTools(){
+    var hide = S.tab !== 'plan' || locked();
+    toolsEl.style.display = hide ? 'none' : 'flex';
+    var btns = toolsEl.querySelectorAll('.tool');
+    for (var i=0;i<btns.length;i++){
+      var on = btns[i].getAttribute('data-tool') === S.tool;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function renderSpots(){
+    var out = '';
+    var planMode = S.tab === 'plan' && !locked();
+    var routeNow = S.run === 'idle' ? S.route : S.path;
+    var routeIdx = {};
+    routeNow.forEach(function(id, k){ routeIdx[id] = k; });
+    var ids = Object.keys(N);
+
+    for (var i=0;i<ids.length;i++){
+      var id = +ids[i];
+      var p = N[id];
+      var onRoute = routeIdx[id] !== undefined;
+      var isStation = id === 0;
+      var isLast = planMode && S.tool === 'route' && S.route[S.route.length-1] === id;
+      var snowOn = S.snow.indexOf(id) >= 0;
+      var aria = (isStation ? '대기소' : '갈림길 ' + id) + (onRoute && S.run === 'idle' ? ', 루트 ' + (routeIdx[id]+1) + '번째' : '') + (snowOn ? ', 눈 모을 곳' : '');
+
+      out += '<g class="spot" data-action="node" data-id="' + id + '" role="button" tabindex="' + (planMode ? 0 : -1) + '" aria-label="' + aria + '">';
+      out += '<circle class="hit" r="' + (isStation ? 46 : 40) + '" cx="' + p[0] + '" cy="' + p[1] + '"/>';
+
+      if (isStation){
+        out += '<rect x="' + (p[0]-23) + '" y="' + (p[1]-23) + '" width="46" height="46" rx="14" fill="#12305F" stroke="#FFFFFF" stroke-width="' + (isLast ? 6 : 4) + '" filter="url(#soft)"/>';
+        out += '<path d="M' + (p[0]+4) + ' ' + (p[1]-12) + 'l-12 16h9l-3 13 13-18h-9l3-11z" fill="#FFD24A"/>';
+        out += '<text x="' + (p[0]+30) + '" y="' + (p[1]+8) + '" class="num" font-size="23" text-anchor="start" fill="#12305F" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">대기소</text>';
+      } else {
+        var ring = onRoute ? (isLast ? '#1B3F86' : '#2A61DC') : '#A9BBD4';
+        var fill = onRoute ? '#FFFFFF' : '#FFFFFF';
+        out += '<circle class="ring" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (isLast ? 16 : 13) + '" fill="' + fill + '" stroke="' + ring + '" stroke-width="' + (isLast ? 7 : 5.5) + '"/>';
+        if (onRoute && S.run === 'idle'){
+          out += '<text class="num" x="' + p[0] + '" y="' + (p[1]+7) + '" font-size="17" text-anchor="middle" fill="#1B3F86">' + (routeIdx[id]+1) + '</text>';
+        } else if (isLast){
+          out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#2A61DC"/>';
+        }
+      }
+      out += '</g>';
+    }
+
+    /* 금지구간 토글용 길 중앙 점 */
+    if (planMode && S.tool === 'ban'){
+      for (var e=0;e<EDGES.length;e++){
+        var ek = edgeKey(EDGES[e]);
+        var a = N[EDGES[e][0]], b = N[EDGES[e][1]];
+        var mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+        var banned = S.ban.indexOf(ek) >= 0;
+        out += '<g class="mid" data-action="edge" data-edge="' + ek + '" role="button" tabindex="0" aria-label="' + (banned ? '금지구간 해제' : '금지구간 설정') + '">';
+        out += '<circle class="hit" r="26" cx="' + mx + '" cy="' + my + '"/>';
+        out += '<circle class="c" cx="' + mx + '" cy="' + my + '" r="' + (banned ? 13 : 11) + '" fill="' + (banned ? '#DC2626' : '#FFFFFF') + '" stroke="#C42B2B" stroke-width="4"/>';
+        if (banned) out += '<path d="M' + (mx-5) + ' ' + (my-5) + 'L' + (mx+5) + ' ' + (my+5) + 'M' + (mx+5) + ' ' + (my-5) + 'L' + (mx-5) + ' ' + (my+5) + '" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>';
+        out += '</g>';
+      }
+    }
+
+    /* 계단 구간 안내 지점 */
+    if (planMode){
+      var sa = N[1], sb = N[12];
+      var sx = (sa[0]+sb[0])/2, sy = 752;
+      out += '<g class="mid" data-action="stairs" role="button" tabindex="0" aria-label="계단 구간, 주행 불가">';
+      out += '<circle class="hit" r="34" cx="' + sx + '" cy="' + sy + '"/>';
+      out += '<circle cx="' + sx + '" cy="' + sy + '" r="12" fill="#FDECEC" stroke="#DC2626" stroke-width="3.4"/>';
+      out += '<path d="M' + (sx-4) + ' ' + (sy+4) + 'L' + (sx+4) + ' ' + (sy-4) + '" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>';
+      out += '</g>';
+    }
+
+    spotsLayer.innerHTML = out;
+  }
+
+  function renderBan(){
+    var out = '';
+    for (var i=0;i<S.ban.length;i++){
+      var parts = S.ban[i].split('-');
+      var a = N[parts[0]], b = N[parts[1]];
+      if (!a || !b) continue;
+      out += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>';
+      out += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#DC2626" stroke-width="6.5" stroke-dasharray="8 6" stroke-linecap="round"/>';
+    }
+    banLayer.innerHTML = out;
+  }
+
+  function renderSnow(){
+    var out = '';
+    for (var i=0;i<S.snow.length;i++){
+      var p = N[S.snow[i]];
+      if (!p) continue;
+      out += '<g opacity=".95">';
+      out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="34" fill="#0B6B58" opacity=".14"/>';
+      out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="24" fill="none" stroke="#0B6B58" stroke-width="2.4" stroke-dasharray="6 5" opacity=".45"/>';
+      out += '<circle cx="' + (p[0]+22) + '" cy="' + (p[1]-22) + '" r="12" fill="#0B6B58" stroke="#FFFFFF" stroke-width="3"/>';
+      out += '<text x="' + (p[0]+22) + '" y="' + (p[1]-17) + '" font-size="14" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-family="Pretendard">❄</text>';
+      out += '</g>';
+    }
+    snowLayer.innerHTML = out;
+  }
+
+  function renderMarks(){
+    var out = '';
+    /* 장애물 정지 지점 */
+    if (S.blockedEdge){
+      var parts = S.blockedEdge.split('-');
+      var a = N[parts[0]], b = N[parts[1]];
+      var mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+      out += '<g transform="translate(' + mx + ',' + my + ')">';
+      out += '<circle class="alertPulse" r="20" fill="#DC2626" opacity=".5"/>';
+      out += '<circle r="15" fill="#DC2626" opacity=".16"/>';
+      out += '<circle r="7" fill="#DC2626" stroke="#FFFFFF" stroke-width="3"/>';
+      out += '</g>';
+      out += '<g transform="translate(' + (mx-52) + ',' + (my-48) + ')"><rect width="104" height="26" rx="8" fill="#FFFFFF" filter="url(#soft)"/><rect width="4" height="26" rx="2" fill="#DC2626"/>';
+      out += '<text x="12" y="17.5" font-size="14" font-weight="800" fill="#B91C1C" font-family="Pretendard">적치물 · 정지</text></g>';
+    }
+    /* 통신 두절 마지막 확인 위치 */
+    if (S.issue === 'comm'){
+      var p = robotPos();
+      out += '<g transform="translate(' + p.x + ',' + p.y + ')">';
+      out += '<circle r="34" fill="none" stroke="#C2410C" stroke-width="2.4" stroke-dasharray="6 5" opacity=".9"/>';
+      out += '<circle r="46" fill="none" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3 5" opacity=".5"/>';
+      out += '</g>';
+      out += '<g transform="translate(' + (p.x-64) + ',' + (p.y-58) + ')"><rect width="128" height="26" rx="8" fill="#FFFFFF" filter="url(#soft)"/><rect width="4" height="26" rx="2" fill="#C2410C"/>';
+      out += '<text x="12" y="17.5" font-size="13" font-weight="800" fill="#9A3412" font-family="Pretendard">마지막 확인 위치</text></g>';
+    }
+    markLayer.innerHTML = out;
+  }
+
+  function ptsStr(pts){
+    if (!pts.length) return '';
+    return pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+  }
+
+  function renderRoute(){
+    var running = S.run !== 'idle' && S.path.length > 1;
+    if (!running){
+      var ids = S.route.length > 1 ? S.route : [];
+      var pts = ids.map(function(id){ return N[id]; });
+      var d = ptsStr(pts);
+      routeHalo.setAttribute('d', d);
+      routeTravelled.setAttribute('d', d);
+      routeRemain.setAttribute('d', '');
+      routeHalo.style.display = routeTravelled.style.display = d ? '' : 'none';
+      routeRemain.style.display = 'none';
+      return;
+    }
+    routeHalo.style.display = '';
+    routeTravelled.style.display = '';
+    routeRemain.style.display = '';
+    var full = S.path.map(function(id){ return N[id]; });
+    routeHalo.setAttribute('d', ptsStr(full));
+    routeTravelled.setAttribute('d', ptsStr(travelledPoints()));
+    var rest = S.path.slice(S.i+1);
+    if (S.path[S.i+1] !== undefined){
+      var head = robotPos();
+      routeRemain.setAttribute('d', ptsStr([[head.x, head.y]].concat(rest.map(function(id){ return N[id]; }))));
+    } else routeRemain.setAttribute('d', '');
+  }
+
+  function travelledPoints(){
+    var pts = S.path.slice(0, S.i+1).map(function(id){ return N[id]; });
+    var b = S.path[S.i+1];
+    if (b !== undefined){
+      var a = N[S.path[S.i]], bb = N[b];
+      pts.push([a[0] + (bb[0]-a[0])*S.f, a[1] + (bb[1]-a[1])*S.f]);
+    }
+    return pts;
+  }
+
+  function robotPos(){
+    if (S.run === 'idle' || !S.path.length) return { x:N[0][0], y:N[0][1] };
+    var a = N[S.path[S.i]], b = N[S.path[S.i+1]] || a;
+    return { x:a[0] + (b[0]-a[0])*S.f, y:a[1] + (b[1]-a[1])*S.f };
+  }
+
+  function renderRobot(){
+    var p = robotPos();
+    var ang = 0;
+    if (S.path.length > 1){
+      var a = N[S.path[S.i]], b = N[S.path[S.i+1]] || a;
+      ang = Math.atan2(b[1]-a[1], b[0]-a[0]) * 180 / Math.PI;
+    }
+    robot.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ')');
+    robotBody.setAttribute('transform', 'rotate(' + ang.toFixed(1) + ')');
+    robot.style.opacity = (S.run === 'idle') ? '.55' : '1';
+  }
+
+  function renderMatch(){
+    if (S.tab === 'log') return;
+    if (S.run === 'idle'){
+      matchLabel.textContent = '설정 루트';
+      if (S.route.length > 1){
+        matchValue.textContent = (S.route.length - 1) + '개 구간';
+        matchValue2.textContent = meters(pathLen(S.route)) + 'm';
+      } else {
+        matchValue.textContent = '미설정';
+        matchValue2.textContent = '0m';
+      }
+    } else {
+      matchLabel.textContent = { moving:'운행 중', paused:'일시 정지', alert:'운행 중단', dispatched:'출동 대기', finished:'운행 완료' }[S.run];
+      var done = S.path.length > 1 ? Math.round((S.i + S.f) / (S.path.length - 1) * 100) : 0;
+      matchValue.textContent = Math.min(100, Math.max(0, done)) + '%';
+      matchValue2.textContent = meters(pathLen(S.path)) + 'm';
+    }
+  }
+
+  /* ---------- 패널 ---------- */
+  var TOOL_GUIDE = {
+    route: '아무 갈림길이나 누르세요. 가장 짧은 골목으로 자동 연결됩니다.',
+    ban: '길 가운데 점을 눌러 금지구간을 켜거나 끄세요.',
+    snow: '갈림길을 눌러 눈 모을 곳을 지정하세요. 여러 곳도 가능해요.'
+  };
+
+  function renderPanel(){
+    var html = S.tab === 'log' ? '' : '<div class="handle"></div>';
+    if (S.tab === 'log') html += logPanel();
+    else if (S.tab === 'plan') html += planPanel();
+    else html += watchPanel();
+    panel.innerHTML = html;
+  }
+
+  function guideHtml(){
+    if (S.msg) return '<p class="guide err" role="alert">' + S.msg + '</p>';
+    var txt = '';
+    if (S.tab === 'plan'){
+      var tn = { route:'루트 찍기', ban:'금지구간', snow:'눈 모을 곳' }[S.tool];
+      txt = locked() ? '운행 중에는 계획을 바꿀 수 없어요. 관제 탭에서 운행을 마무리하세요.' : tn + ' · ' + TOOL_GUIDE[S.tool];
+    } else if (S.run === 'idle'){
+      txt = '아직 운행 전이에요. 계획 탭에서 루트를 확인해 주세요.';
+    } else if (S.run === 'alert'){
+      txt = { obstacle:'로봇이 주행을 멈췄어요. 대응을 선택하세요.', comm:'통신이 끊겼어요. 원격 명령을 쓸 수 없습니다.', battery:'배터리가 부족해 로봇이 일시 정지했어요.' }[S.issue];
+    } else if (S.run === 'dispatched'){
+      txt = '현장 담당자에게 출동을 요청했어요. 로봇은 그 자리에 정지해 있습니다.';
+    } else if (S.run === 'paused'){
+      txt = '일시 정지 상태입니다. 다시 출발을 누르면 이어서 갑니다.';
+    } else if (S.run === 'finished'){
+      txt = '운행이 끝났어요. 계획을 바꿔 다시 시험해 보세요.';
+    } else {
+      txt = '운행 중이에요. 아래 버튼으로 문제 상황을 직접 만들어 볼 수 있습니다.';
+    }
+    return '<p class="guide" role="status">' + txt + '</p>';
+  }
+
+  function planPanel(){
+    var h = '';
+    var total = S.route.length > 1 ? pathLen(S.route) : 0;
+    h += '<div class="head2"><div><span class="eyebrow">운행 계획</span>';
+    h += '<p class="big" style="margin-top:1px">' + (locked() ? '운행 중 · 계획 잠김' : '북촌 1구역 제설 루트') + '</p></div>';
+    if (!locked()) h += '<div class="mini"><button data-action="undo" type="button">한 단계 취소</button><button data-action="reset-plan" type="button">전체 초기화</button></div>';
+    h += '</div>';
+    h += guideHtml();
+
+    h += '<div class="stats">';
+    h += '<span class="stat">루트 <b>' + S.route.length + '</b>지점</span>';
+    h += '<span class="stat"><b>' + meters(total) + '</b>m · 약 <b>' + etaMin(total) + '</b>분</span>';
+    h += '<span class="stat">금지 <b>' + S.ban.length + '</b></span>';
+    h += '<span class="stat">눈 모음 <b>' + S.snow.length + '</b></span>';
+    h += '</div>';
+
+    h += '<div class="secrow"><b>계절 모듈</b><span>1개 선택</span></div><div class="mods">';
+    MODULES.forEach(function(m, i){
+      var on = S.module === i;
+      h += '<button class="mod' + (on ? ' sel' : '') + '" data-action="module" data-i="' + i + '" type="button" aria-pressed="' + on + '">';
+      h += '<span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="' + (on ? '#fff' : '#54708F') + '" stroke-linejoin="round">' + m.ic + '</svg></span>';
+      h += '<span><span class="nm">' + m.nm + '</span><span class="sub">' + m.sub + '</span></span></button>';
+    });
+    h += '</div>';
+
+    if (!locked()){
+      h += '<div class="kv">';
+      h += '<button class="kvitem" data-action="trigger" type="button"><span>출동 조건</span><b>' + TRIGGERS[S.trigger] + '</b><i>↻</i></button>';
+      h += '<button class="kvitem" data-action="time" type="button"><span>시간대</span><b>' + TIMES[S.time] + '</b><i>↻</i></button>';
+      h += '</div>';
+    }
+
+    h += '<div class="safety"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2l7 2.6v6c0 4.3-2.9 7.5-7 8.9-4.1-1.4-7-4.6-7-8.9v-6z" stroke="#2A61DC" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.9 12.1l2.2 2.2 4-4.4" stroke="#2A61DC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    h += '보행자 감지 시 즉시 정지 <b>·</b> 최대 3 km/h</div>';
+
+    if (locked()){
+      h += '<button class="cta" data-action="nearer" type="button">관제 탭에서 이어서 보기<span class="arw"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6.5l5.5 5.5L13 17.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>';
+    } else {
+      h += '<button class="cta" data-action="start" type="button">이 계획으로 시험 운행<span class="arw"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6.5l5.5 5.5L13 17.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>';
+    }
+    return h;
+  }
+
+  function batteryLevel(){
+    if (S.issue === 'battery') return 8;
+    if (S.run === 'moving' || S.run === 'paused'){
+      var done = S.path.length > 1 ? (S.i + S.f) / (S.path.length - 1) : 0;
+      return Math.max(12, Math.round(92 - done * 24));
+    }
+    return 92;
+  }
+
+  function watchPanel(){
+    if (S.run === 'alert' || S.run === 'dispatched') return alertPanel();
+    if (S.run === 'idle'){
+      return '<div class="head2"><div><span class="eyebrow">실시간 관제</span><p class="big">아직 운행 전이에요</p></div></div>' + guideHtml()
+        + '<button class="cta" data-goto="plan" type="button">계획 탭으로 가기</button>';
+    }
+    var h = '';
+    var seg = Math.min(S.path.length - 1, S.i + 1);
+    h += '<div class="head2"><div><span class="eyebrow">실시간 관제</span><p class="big">' +
+      (S.run === 'paused' ? '일시 정지' : S.run === 'finished' ? '운행 완료' : '운행 중 · ' + seg + '/' + (S.path.length-1) + ' 구간') + '</p></div>';
+    h += '<div class="meters"><span class="meter">배터리 <b>' + batteryLevel() + '%</b></span><span class="meter' + (batteryLevel() < 30 ? ' low' : '') + '">제설액 <b>' + (S.module === 0 ? 76 : 91) + '%</b></span></div></div>';
+    h += guideHtml();
+
+    if (S.run === 'moving' || S.run === 'paused'){
+      h += '<div class="grid2">'
+        + '<button class="btn' + (S.run === 'paused' ? ' primary' : '') + '" data-action="pause" type="button">' + (S.run === 'paused' ? '다시 출발' : '일시 정지') + '</button>'
+        + '<button class="btn" data-action="speed" type="button">속도 ' + S.speed + '배</button>'
+        + '<button class="btn ghost" data-action="home" type="button">대기소 복귀</button>'
+        + '<button class="btn ghost" data-action="end" type="button">운행 종료</button>'
+        + '</div>';
+      h += '<div class="secrow"><b>문제 상황 직접 발생</b><span>눌러서 체험</span></div>';
+      h += '<div class="grid3">'
+        + '<button class="btn" data-action="trouble" data-kind="obstacle" type="button">장애물</button>'
+        + '<button class="btn" data-action="trouble" data-kind="comm" type="button">통신 끊김</button>'
+        + '<button class="btn" data-action="trouble" data-kind="battery" type="button">배터리 부족</button>'
+        + '</div>';
+    } else {
+      h += '<div class="safety"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.6l4.2 4.2L19 6.6" stroke="#0B6B58" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      h += '루트 ' + meters(pathLen(S.path)) + 'm · ' + (S.path.length) + '개 지점 운행을 마쳤어요.</div>';
+      h += '<button class="cta" data-action="end" type="button">계획 수정하고 다시 운행<span class="arw"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6.5l5.5 5.5L13 17.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>';
+    }
+    return h;
+  }
+
+  function alertPanel(){
+    var h = '';
+    if (S.run === 'dispatched'){
+      h += '<div class="head2"><div><span class="eyebrow">현장 대응</span><p class="big">담당자 출동 요청됨</p><p class="sub">로봇은 정지 상태로 대기합니다</p></div></div>';
+      h += '<div class="note">담당자가 도착하면 <b>현장 점검 후 수동 회수</b>합니다. 이 체험에서는 운행을 종료하고 계획을 다시 세울 수 있어요.</div>';
+      h += '<div class="grid2"><button class="btn ghost" data-action="end" type="button">운행 종료</button><button class="btn primary" data-goto="plan" type="button">계획 수정</button></div>';
+      return h;
+    }
+    var info = {
+      obstacle: { eyebrow:'긴급 알림 · 장애물', big:'경로 전방 적치물 감지', sub:'정지 지점 기준 3분 이상 우회 불가' },
+      comm: { eyebrow:'긴급 알림 · 통신', big:'통신 두절 · 로봇 자체 정지', sub:'마지막 확인 위치를 지도에 표시했어요' },
+      battery: { eyebrow:'긴급 알림 · 배터리', big:'배터리 부족으로 일시 정지', sub:'잔여 8% · 충전 거점 복귀가 필요해요' }
+    }[S.issue];
+
+    h += '<div class="head2"><div><span class="eyebrow">' + info.eyebrow + '</span><p class="big">' + info.big + '</p><p class="sub">' + info.sub + '</p></div>';
+    h += '<div class="meters"><span class="meter' + (S.issue === 'battery' ? ' low' : '') + '">배터리 <b>' + batteryLevel() + '%</b></span><span class="meter">제설액 <b>' + (S.module === 0 ? 42 : 88) + '%</b></span></div></div>';
+
+    if (S.issue === 'obstacle'){
+      h += '<div class="grid3" style="margin-top:9px"><button class="btn' + (S.cam ? ' on' : '') + '" data-action="cam" type="button" aria-pressed="' + S.cam + '">카메라 ' + (S.cam ? '닫기' : '확인') + '</button>';
+      h += '<button class="btn primary" data-action="detour" type="button">우회로 찾기</button>';
+      h += '<button class="btn ghost" data-action="home" type="button">대기소 복귀</button></div>';
+      if (S.cam) h += cameraBlock();
+      h += '<button class="btn danger wide" data-action="dispatch" type="button" style="margin-top:7px">현장 출동 요청</button>';
+    } else if (S.issue === 'battery'){
+      h += '<div class="grid2"><button class="btn primary" data-action="home" type="button">충전하러 복귀</button>';
+      h += '<button class="btn danger" data-action="dispatch" type="button">현장 출동 요청</button></div>';
+      h += '<div class="note">충전 거점(피트스톱)까지 <b>약 ' + Math.max(1, Math.round(meters(pathLen([S.path[S.i], 0].filter(function(v){return v!==undefined;})))/50)) + '분</b> · 복귀 경로는 금지구간과 계단을 피해 자동 계산됩니다.</div>';
+    } else {
+      h += '<div class="note"><b>로봇은 스스로 정지합니다.</b> 안전을 위해 통신이 끊기면 원격 명령과 카메라 스트리밍이 모두 차단되고, 지도에는 마지막으로 확인한 위치만 남습니다.</div>';
+      h += '<div class="grid3" style="margin-top:7px"><button class="btn" type="button" disabled>일시 정지</button><button class="btn" type="button" disabled>속도 1배</button><button class="btn primary" data-action="recover" type="button">통신 복구</button></div>';
+      h += '<div class="note">통신이 복구되면 로봇은 <b>안전 확인 후 스스로 재출발</b>합니다.</div>';
+    }
+    return h;
+  }
+
+  function cameraBlock(){
+    return '<div class="cam"><div class="shot">' + cameraSvg() + '</div><div class="meta">'
+      + '<div class="k">전방 카메라 · CAM 01</div>'
+      + '<div class="v">적치물 1.2m 전방<br>우회 폭 부족</div>'
+      + '<div class="live"><i></i>' + now() + ' 스트리밍 · 보행자 없음</div>'
+      + '</div></div>';
+  }
+
+  function cameraSvg(){
+    return '<svg viewBox="0 0 236 132" aria-label="전방 카메라 화면: 앞길에 적치물이 놓여 있음">'
+      + '<defs>'
+      + '<linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334256"/><stop offset="1" stop-color="#131C28"/></linearGradient>'
+      + '<linearGradient id="flr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55677F"/><stop offset="1" stop-color="#2A3849"/></linearGradient>'
+      + '<radialGradient id="lamp2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE6B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE6B0" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<rect width="236" height="132" fill="url(#sky2)"/>'
+      + '<path d="M0 0h60l26 132H0z" fill="#1A2533"/><path d="M236 0h-56l-26 132h82z" fill="#1A2533"/>'
+      + '<path d="M60 0l26 132h64l26-132z" fill="url(#flr2)"/>'
+      + '<path d="M86 132l26-132h12l26 132z" fill="#6B7E96" opacity=".35"/>'
+      + '<rect x="96" y="6" width="44" height="52" rx="3" fill="#243141" opacity=".9"/>'
+      + '<ellipse cx="150" cy="34" rx="46" ry="34" fill="url(#lamp2)"/>'
+      + '<g fill="#FFFFFF" opacity=".55"><circle cx="70" cy="102" r="1.1"/><circle cx="88" cy="118" r="1.3"/><circle cx="120" cy="110" r="1"/><circle cx="146" cy="120" r="1.2"/><circle cx="166" cy="106" r="1"/><circle cx="104" cy="90" r=".9"/><circle cx="54" cy="86" r="1"/><circle cx="182" cy="92" r=".9"/></g>'
+      + '<g><rect x="86" y="92" width="30" height="30" rx="2" fill="#7C6547"/><rect x="86" y="92" width="30" height="6" rx="2" fill="#9C8462"/><rect x="106" y="102" width="24" height="20" rx="2" fill="#6B563C"/><rect x="106" y="102" width="24" height="5" rx="2" fill="#8B7350"/><rect x="90" y="84" width="18" height="10" rx="2" fill="#5C4B36"/><polygon points="86,92 116,92 118,88 88,88" fill="#EAEFF5" opacity=".75"/></g>'
+      + '<g stroke="#FF5A5A" stroke-width="1.8" fill="none"><path d="M80 82h-4v44"/><path d="M76 82h6"/><path d="M76 126h6"/><path d="M136 82h4v44"/><path d="M130 82h6"/><path d="M130 126h6"/><path d="M76 82h64" stroke-dasharray="4 4" opacity=".8"/><path d="M76 126h64" stroke-dasharray="4 4" opacity=".8"/></g>'
+      + '<text x="80" y="76" font-size="9" font-weight="800" fill="#FF7B7B" font-family="Pretendard">적치물</text>'
+      + '<circle cx="11" cy="11" r="3.4" fill="#FF3B3B"/><text x="19" y="14.5" font-size="9.5" font-weight="800" fill="#FFFFFF" font-family="Pretendard">LIVE</text>'
+      + '<text x="10" y="124" font-size="8.6" font-weight="700" fill="#C9D4E4" font-family="Pretendard">CAM 01 · 전방 하향</text>'
+      + '</svg>';
+  }
+
+  function logPanel(){
+    var h = '<div class="head2"><div><span class="eyebrow">알림 · 대응 기록</span><p class="big">' + S.logs.length + '건의 기록</p><p class="sub">최신순 · 담당자 조치까지 남습니다</p></div></div>';
+    if (!S.logs.length){
+      h += '<p class="empty">아직 기록이 없어요.<br>계획 탭에서 <b>시험 운행</b>을 시작해 보세요.</p>';
+    } else {
+      h += '<ul class="logs">';
+      S.logs.forEach(function(l){
+        var cat = l.kind === 'alert' ? '알림' : (l.kind === 'action' ? '조치' : '운행');
+        h += '<li class="log ' + l.kind + '"><span class="tm">' + l.t + '</span><span class="tx"><span class="cat">' + cat + '</span>' + l.text + '</span></li>';
+      });
+      h += '</ul>';
+    }
+    h += '<button class="btn ghost wide" data-action="full-reset" type="button" style="margin-top:10px">체험 전체 초기화</button>';
+    return h;
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('[data-action],[data-goto]') : null;
+    if (!el) return;
+    if (el.hasAttribute('data-goto')){
+      S.tab = el.getAttribute('data-goto'); S.msg = ''; render(); return;
+    }
+    var a = el.getAttribute('data-action');
+    if (a === 'tab'){
+      var t = el.getAttribute('data-tab');
+      if (t){ S.tab = t; S.msg = ''; S.cam = S.cam && t === 'watch'; render(); }
+      return;
+    }
+    act.call(el, a);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var a = el.getAttribute('data-action');
+    if (!a) return;
+    if (el.getAttribute('role') === 'button' || el.tagName === 'BUTTON'){
+      e.preventDefault();
+      act.call(el, a);
+    }
+  });
+
+  /* ---------- 애니메이션 ---------- */
+  var lastT = 0;
+  function loop(t){
+    if (!lastT) lastT = t;
+    var dt = Math.min(0.06, (t - lastT) / 1000);
+    lastT = t;
+    step(dt);
+    requestAnimationFrame(loop);
+  }
+
+  function step(dt){
+    if (S.run !== 'moving' || S.path.length < 2) return;
+    var remain = PX_SPEED * S.speed * dt;
+    var changed = false;
+    while (remain > 0 && S.i < S.path.length - 1){
+      var a = N[S.path[S.i]], b = N[S.path[S.i+1]];
+      var len = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1;
+      var left = (1 - S.f) * len;
+      if (remain < left){
+        S.f += remain / len;
+        remain = 0;
+      } else {
+        remain -= left;
+        S.i += 1;
+        S.f = 0;
+        changed = true;
+      }
+    }
+    if (S.i >= S.path.length - 1){ finishRun(); return; }
+    if (changed) render();
+    else { renderRoute(); renderRobot(); renderMatch(); renderMarks(); }
+  }
+
+  /* ---------- 시작 ---------- */
+  render();
+  requestAnimationFrame(loop);
+
+  window.__alleyProbe = function(){
+    return {
+      tab:S.tab, run:S.run, tool:S.tool, route:S.route.slice(), ban:S.ban.slice(), snow:S.snow.slice(),
+      logs:S.logs.length, issue:S.issue, path:S.path.slice(), i:S.i,
+      module:S.module, trigger:S.trigger, time:S.time, msg:S.msg
+    };
+  };
+})();
+</script>
+</body>
+</html>

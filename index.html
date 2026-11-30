@@ -179,6 +179,26 @@
     padding:5px 9px; border:1px solid var(--hair); border-radius:8px;
     font-size:11px; letter-spacing:-.01em; color:rgba(255,255,255,.78); background:rgba(255,255,255,.04);
   }
+  /* 공무원 관제 앱 체험 링크 */
+  .admin-link{
+    display:flex; align-items:center; gap:12px; margin:14px 0 4px; padding:13px 14px;
+    border:1px solid rgba(169,199,232,.34); border-radius:14px;
+    background:linear-gradient(120deg, rgba(169,199,232,.17) 0%, rgba(169,199,232,.05) 100%);
+    text-decoration:none; color:#fff;
+    transition:background .2s ease, border-color .2s ease, transform .12s ease;
+  }
+  .admin-link:hover{background:linear-gradient(120deg, rgba(169,199,232,.26) 0%, rgba(169,199,232,.11) 100%); border-color:rgba(169,199,232,.55);}
+  .admin-link:active{transform:translateY(1px);}
+  .admin-link:focus-visible{outline:2px solid var(--ice); outline-offset:2px;}
+  .admin-link .al-ico{
+    flex:none; width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
+    font-size:16px; background:rgba(169,199,232,.14); border:1px solid rgba(169,199,232,.32);
+  }
+  .admin-link .al-tx{flex:1; min-width:0;}
+  .admin-link .al-tx b{display:block; font-size:13px; font-weight:700; letter-spacing:-.015em;}
+  .admin-link .al-tx small{display:block; margin-top:3px; font-size:11px; line-height:1.45; color:rgba(255,255,255,.62);}
+  .admin-link .al-arw{flex:none; color:var(--ice); font-size:15px; line-height:1;}
+
   .sheet-fade{
     height:18px; margin-top:-18px; flex:none; pointer-events:none;
     background:linear-gradient(180deg, rgba(19,22,27,0), rgba(19,22,27,.92));
@@ -416,6 +436,15 @@
             <p>공공 거점에 설치된 태양광 무인 피트스톱 스테이션에서 스스로 충전하고, 자동으로 급수와 모듈 교체를 마칩니다. 사람이 매번 챙기지 않아도 되도록 운영 인력 부담을 최소화했습니다.</p>
           </div>
         </div>
+
+        <a class="admin-link" href="./admin.html">
+          <span class="al-ico" aria-hidden="true">📱</span>
+          <span class="al-tx">
+            <b>공무원 관제 앱 체험하기</b>
+            <small>골목 루트를 짜고, 장애물에 대응하는 관제 화면을 직접 눌러 보세요</small>
+          </span>
+          <span class="al-arw" aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div class="sheet-fade" aria-hidden="true"></div>
