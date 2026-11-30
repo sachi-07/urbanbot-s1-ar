@@ -96,6 +96,8 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
 .map{position:relative; flex:1 1 auto; min-height:210px; overflow:hidden; background:#F1F5FB;
   border-top:1px solid var(--line2); border-bottom:1px solid var(--line2);}
 .map > svg#mapSvg{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.map::before{content:""; position:absolute; left:0; right:0; top:0; height:16px; z-index:1; pointer-events:none;
+  background:linear-gradient(180deg, rgba(238,243,251,.95) 0%, rgba(238,243,251,0) 100%);}
 .match{position:absolute; right:52px; top:10px; height:30px; padding:0 10px; border-radius:10px;
   background:rgba(255,255,255,.94); border:1px solid #E1E9F4; box-shadow:0 6px 16px -10px rgba(15,32,66,.5);
   display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; color:#26364F; letter-spacing:-.2px;
