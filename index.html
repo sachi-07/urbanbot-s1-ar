@@ -179,6 +179,10 @@
     padding:5px 9px; border:1px solid var(--hair); border-radius:8px;
     font-size:11px; letter-spacing:-.01em; color:rgba(255,255,255,.78); background:rgba(255,255,255,.04);
   }
+  .sheet-fade{
+    height:18px; margin-top:-18px; flex:none; pointer-events:none;
+    background:linear-gradient(180deg, rgba(19,22,27,0), rgba(19,22,27,.92));
+  }
   .sheet-specs{
     display:grid; grid-template-columns:1fr 1fr; gap:1px;
     margin:13px 0 0; padding:0; border-radius:12px; overflow:hidden;
@@ -414,6 +418,7 @@
         </div>
       </div>
 
+      <div class="sheet-fade" aria-hidden="true"></div>
       <dl class="sheet-specs">
         <div><dt>크기</dt><dd>850 × 600 × 720 mm</dd></div>
         <div><dt>시범 사업 예산</dt><dd>약 1.1억 원<small>4대 + 거점 2개소</small></dd></div>
