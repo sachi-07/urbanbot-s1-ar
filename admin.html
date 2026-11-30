@@ -413,7 +413,7 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
 
       <g class="rd-name" paint-order="stroke" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">
         <text x="232" y="252" font-size="30" fill="#6E8099" text-anchor="middle" transform="rotate(-3 232 252)">북촌로 45길</text>
-        <text x="792" y="470" font-size="26" fill="#7C8CA2" text-anchor="middle" transform="rotate(90 802 470)">계동4길</text>
+        <text x="792" y="392" font-size="26" fill="#7C8CA2" text-anchor="middle" transform="rotate(90 802 470)">계동4길</text>
       </g>
 
       <g fill="#BBD9C6" stroke="#A6CBAF" stroke-width="1.2">
@@ -455,14 +455,17 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
       <g id="spots"></g>
       <g id="robotLayer">
         <g id="robot" transform="translate(176,1005)">
-          <circle class="robotPulse" r="26" fill="#2A61DC" opacity=".35"/>
-          <circle r="19" fill="#FFFFFF" filter="url(#soft)"/>
+          <circle class="robotPulse" r="30" fill="#2A61DC" opacity=".34"/>
+          <circle r="22" fill="#FFFFFF" filter="url(#soft)"/>
           <g id="robotBody">
-            <rect x="-12.5" y="-9" width="25" height="18" rx="6" fill="url(#botGrad)"/>
-            <rect x="-7" y="-4.4" width="14" height="3.4" rx="1.7" fill="#9FC0F5"/>
-            <rect x="-7" y="1.2" width="9" height="3.2" rx="1.6" fill="#5C7FB8"/>
-            <path d="M0 -13.4V-9" stroke="#1A2740" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="0" cy="-14.4" r="2.2" fill="#8FB4F2"/>
+            <rect x="-15" y="-8" width="30" height="7" rx="3.5" fill="#1B3F86" opacity=".55"/>
+            <rect x="-15" y="1" width="30" height="7" rx="3.5" fill="#1B3F86" opacity=".55"/>
+            <rect x="-12" y="-10" width="27" height="20" rx="6.5" fill="url(#botGrad)"/>
+            <rect x="-7.5" y="-5.6" width="15" height="4" rx="2" fill="#9FC0F5"/>
+            <rect x="-7.5" y="0.6" width="10" height="3.4" rx="1.7" fill="#5C7FB8"/>
+            <circle cx="8.6" cy="4.6" r="1.7" fill="#FFD24A"/>
+            <path d="M0 -15.5V-10" stroke="#12305F" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="0" cy="-16.6" r="2.1" fill="#8FB4F2"/>
           </g>
         </g>
       </g>
@@ -998,17 +1001,20 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
 
   function renderMarks(){
     var out = '';
-    /* 장애물 정지 지점 */
+    /* 장애물 정지 지점 (로봇 바로 앞) */
     if (S.blockedEdge){
       var parts = S.blockedEdge.split('-');
       var a = N[parts[0]], b = N[parts[1]];
-      var mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+      var rp = robotPos();
+      var ang = Math.atan2(b[1]-a[1], b[0]-a[0]);
+      var mx = rp.x + Math.cos(ang) * 34, my = rp.y + Math.sin(ang) * 34;
       out += '<g transform="translate(' + mx + ',' + my + ')">';
       out += '<circle class="alertPulse" r="20" fill="#DC2626" opacity=".5"/>';
       out += '<circle r="15" fill="#DC2626" opacity=".16"/>';
       out += '<circle r="7" fill="#DC2626" stroke="#FFFFFF" stroke-width="3"/>';
       out += '</g>';
-      out += '<g transform="translate(' + (mx-52) + ',' + (my-48) + ')"><rect width="104" height="26" rx="8" fill="#FFFFFF" filter="url(#soft)"/><rect width="4" height="26" rx="2" fill="#DC2626"/>';
+      var lx = mx + (-Math.sin(ang)) * 56, ly = my + Math.cos(ang) * 56;
+      out += '<g transform="translate(' + (lx-52) + ',' + (ly-13) + ')"><rect width="104" height="26" rx="8" fill="#FFFFFF" filter="url(#soft)"/><rect width="4" height="26" rx="2" fill="#DC2626"/>';
       out += '<text x="12" y="17.5" font-size="14" font-weight="800" fill="#B91C1C" font-family="Pretendard">적치물 · 정지</text></g>';
     }
     /* 통신 두절 마지막 확인 위치 */
@@ -1018,7 +1024,8 @@ button{font:inherit; color:inherit; cursor:pointer; border:0; background:none;}
       out += '<circle r="34" fill="none" stroke="#C2410C" stroke-width="2.4" stroke-dasharray="6 5" opacity=".9"/>';
       out += '<circle r="46" fill="none" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="3 5" opacity=".5"/>';
       out += '</g>';
-      out += '<g transform="translate(' + (p.x-64) + ',' + (p.y-58) + ')"><rect width="128" height="26" rx="8" fill="#FFFFFF" filter="url(#soft)"/><rect width="4" height="26" rx="2" fill="#C2410C"/>';
+      out += '<line x1="' + p.x + '" y1="' + (p.y-54) + '" x2="' + p.x + '" y2="' + (p.y-76) + '" stroke="#C2410C" stroke-width="1.6" stroke-dasharray="3 3"/>';
+      out += '<g transform="translate(' + (p.x-58) + ',' + (p.y-102) + ')"><rect width="128" height="26" rx="8" fill="#FFFFFF" filter="url(#soft)"/><rect width="4" height="26" rx="2" fill="#C2410C"/>';
       out += '<text x="12" y="17.5" font-size="13" font-weight="800" fill="#9A3412" font-family="Pretendard">마지막 확인 위치</text></g>';
     }
     markLayer.innerHTML = out;
